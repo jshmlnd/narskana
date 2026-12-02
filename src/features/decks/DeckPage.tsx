@@ -14,6 +14,7 @@ import { ShareButton } from './ShareButton';
 import { PublicDeckView } from './PublicDeckView';
 import { DeckLike } from './DeckLike';
 import { TutorPanel } from '../tutor/TutorPanel';
+import { ExportMenu } from './ExportMenu';
 
 type Editing = { card: CardRow | null } | null; // card null = new card
 
@@ -102,6 +103,7 @@ export function DeckPage() {
           <Link to={`/decks/${id}/check`}><Button variant="ghost" disabled={!cards.some((c) => c.type === 'mcq')}>Check answers</Button></Link>
           <Button variant="ghost" onClick={() => setEditing({ card: null })}>Add card</Button>
           <Button variant="ghost" onClick={() => setTutorOpen(true)} disabled={!cards.length}>Ask tutor</Button>
+          <ExportMenu deck={deck} cards={cards} situations={situations} />
         </div>
       </header>
 
