@@ -55,7 +55,7 @@ export function TutorPanel({ deckId, deckTitle, cardId = null, cardStem = null, 
           <h2 className="truncate font-semibold">Tutor · {deckTitle}</h2>
           {typeof remaining === 'number' && <p className="text-xs text-muted">{remaining} of 10 messages left today</p>}
         </div>
-        <Button variant="ghost" onClick={onClose} aria-label="Close tutor">×</Button>
+        <Button variant="ghost" className="min-w-tap" onClick={onClose} aria-label="Close tutor">×</Button>
       </header>
 
       {cardStem && <p className="mx-4 mt-3 truncate rounded-full bg-accent-soft px-3 py-1 text-xs text-accent">About: {cardStem.slice(0, 60)}</p>}
