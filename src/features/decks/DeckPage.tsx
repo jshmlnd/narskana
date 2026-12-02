@@ -1,3 +1,5 @@
+import { RollingNumber } from '../../components/RollingNumber';
+import { PageTitle } from '../../components/PageTitle';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getDeckView, deleteDeck } from '../../data/decks';
@@ -88,8 +90,8 @@ export function DeckPage() {
     <div className="mx-auto max-w-6xl">
       <header className="mb-4">
         <Link to="/decks" className="inline-flex min-h-tap items-center pr-3 text-sm text-muted">← Library</Link>
-        <h1 className="mt-1 text-2xl font-bold">{deck.title}</h1>
-        <p className="text-muted">{cards.length} cards · {confirmed}/{cards.length} confirmed</p>
+        <PageTitle text={deck.title} className="mt-1" />
+        <p className="text-muted">{cards.length} cards · <RollingNumber value={confirmed} after={`/${cards.length} confirmed`} /></p>
         {justImported && <p className="mt-2 text-sm text-emerald-300">Imported. This copy is yours to edit.</p>}
         {deck.imported_from && !justImported && <p className="mt-1 text-xs text-muted">Imported copy — changes here don't affect the original.</p>}
         <div className="mt-3 flex flex-wrap items-start gap-3">

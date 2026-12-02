@@ -1,3 +1,5 @@
+import { RollingNumber } from '../../components/RollingNumber';
+import { PageTitle } from '../../components/PageTitle';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/Button';
@@ -6,6 +8,7 @@ import { getRemaining } from '../../data/usage';
 import { chunkText, type Chunk } from '../../lib/chunkText';
 import { extractDocument, FileTooLargeError, UnsupportedFileError } from '../../lib/extract';
 import { GenerationTrace } from './GenerationTrace';
+import Stepper, { Step } from '../../components/reactbits/Stepper';
 import { DailyLimitError, EmptyDocumentError, retryChunks, runGeneration, TooManyChunksError, type GenDeps, type GenResult } from './runGeneration';
 
 const deps: GenDeps = {
@@ -80,63 +83,74 @@ export function UploadPage() {
     finish({ ...again, inserted: s.result.inserted + again.inserted, dropped: s.result.dropped + again.dropped, skipped: s.result.skipped + again.skipped }, s.chunks);
   }
 
+  const stepNumber = stage.kind === 'pick' || stage.kind === 'reading' ? 1 : stage.kind === 'ready' ? 2 : 3;
+
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="mb-1 text-2xl font-bold">Upload a reviewer</h1>
+      <PageTitle text="Upload a reviewer" className="mb-1" />
       <p className="mb-6 text-muted">
         PDF, Word or PowerPoint. Your file stays on this device — only its text is sent to the AI.
-        {typeof remaining === 'number' && <> <span className="text-zinc-200">{remaining} of 5</span> AI generations left today.</>}
+        {typeof remaining === 'number' && <> <span className="text-zinc-200"><RollingNumber value={remaining} after=" of 5" /></span> AI generations left today.</>}
       </p>
 
-      {stage.kind === 'pick' && (
-        <>
-          <input ref={input} type="file" accept=".pdf,.docx,.pptx" className="hidden" onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} />
-          <button onClick={() => input.current?.click()} className="w-full rounded-2xl border-2 border-dashed border-line p-10 text-center hover:border-accent">
-            <p className="text-lg font-medium">Choose a file</p>
-            <p className="mt-1 text-sm text-muted">Up to 25 MB</p>
-          </button>
-        </>
-      )}
+      {/* React Bits Stepper: shows where she is — file, pages, AI. Controlled by the upload stage; no Next/Back buttons. */}
+      <Stepper step={stepNumber} showFooter={false} disableStepIndicators theme="dark" accentColor="#ec4899" frame={false}>
+        {['Choose a file', 'Choose pages', 'AI builds your deck'].map((title) => (
+          <Step key={title} title={title}>
+            <>
+              {stage.kind === 'pick' && (
+                <>
+                  <input ref={input} type="file" accept=".pdf,.docx,.pptx" className="hidden" onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} />
+                  <button onClick={() => input.current?.click()} className="w-full rounded-2xl border-2 border-dashed border-line p-10 text-center hover:border-accent">
+                    <p className="text-lg font-medium">Choose a file</p>
+                    <p className="mt-1 text-sm text-muted">Up to 25 MB</p>
+                  </button>
+                </>
+              )}
 
-      {stage.kind === 'reading' && (
-        <Progress label={stage.total ? `Reading page ${stage.page} of ${stage.total}${stage.ocr ? ' (scanned page, this takes longer)' : ''}` : 'Opening file…'} value={stage.total ? stage.page / stage.total : 0} />
-      )}
+              {stage.kind === 'reading' && (
+                <Progress label={stage.total ? `Reading page ${stage.page} of ${stage.total}${stage.ocr ? ' (scanned page, this takes longer)' : ''}` : 'Opening file…'} value={stage.total ? stage.page / stage.total : 0} />
+              )}
 
-      {stage.kind === 'ready' && (
-        <div className="space-y-4 rounded-2xl border border-line bg-surface p-5">
-          <p className="font-medium">{stage.file.name}</p>
-          <p className="text-sm text-muted">{stage.pages.length} pages found.</p>
-          <div className="flex items-center gap-2 text-sm">
-            <span>Pages</span>
-            <input className={field} type="number" min={1} max={stage.to} value={stage.from} onChange={(e) => setStage({ ...stage, from: clamp(+e.target.value, 1, stage.to) })} aria-label="From page" />
-            <span>to</span>
-            <input className={field} type="number" min={stage.from} max={stage.pages.length} value={stage.to} onChange={(e) => setStage({ ...stage, to: clamp(+e.target.value, stage.from, stage.pages.length) })} aria-label="To page" />
-          </div>
-          <div className="flex gap-2">
-            <Button onClick={() => generate(stage)} disabled={remaining === 0}>Generate deck</Button>
-            <Button variant="ghost" onClick={() => setStage({ kind: 'pick' })}>Choose another file</Button>
-          </div>
-        </div>
-      )}
+              {stage.kind === 'ready' && (
+                <div className="space-y-4 rounded-2xl border border-line bg-surface p-5">
+                  <p className="font-medium">{stage.file.name}</p>
+                  <p className="text-sm text-muted">{stage.pages.length} pages found.</p>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span>Pages</span>
+                    <input className={field} type="number" min={1} max={stage.to} value={stage.from} onChange={(e) => setStage({ ...stage, from: clamp(+e.target.value, 1, stage.to) })} aria-label="From page" />
+                    <span>to</span>
+                    <input className={field} type="number" min={stage.from} max={stage.pages.length} value={stage.to} onChange={(e) => setStage({ ...stage, to: clamp(+e.target.value, stage.from, stage.pages.length) })} aria-label="To page" />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={() => generate(stage)} disabled={remaining === 0}>Generate deck</Button>
+                    <Button variant="ghost" onClick={() => setStage({ kind: 'pick' })}>Choose another file</Button>
+                  </div>
+                </div>
+              )}
 
-      {stage.kind === 'generating' && <GenerationTrace chunks={stage.chunks} done={stage.done} />}
+              {stage.kind === 'generating' && <GenerationTrace chunks={stage.chunks} done={stage.done} />}
 
-      {stage.kind === 'partial' && (
-        <div className="space-y-3 rounded-2xl border border-amber-400/40 bg-amber-400/5 p-5">
-          <p className="font-medium">{stage.result.inserted} cards created, but some pages failed:</p>
-          <ul className="list-disc pl-5 text-sm text-amber-200">
-            {stage.result.failed.map((i) => {
-              const c = stage.chunks[i];
-              return <li key={i}>{c.fromPage === c.toPage ? `Page ${c.fromPage}` : `Pages ${c.fromPage}–${c.toPage}`} failed</li>;
-            })}
-          </ul>
-          <div className="flex gap-2">
-            <Button onClick={() => retry(stage)}>Retry</Button>
-            <Button variant="ghost" onClick={() => nav(`/decks/${stage.result.deckId}/review`, { state: { skipped: stage.result.skipped } })}>Review what we have</Button>
-          </div>
-        </div>
-      )}
+              {stage.kind === 'partial' && (
+                <div className="space-y-3 rounded-2xl border border-amber-400/40 bg-amber-400/5 p-5">
+                  <p className="font-medium">{stage.result.inserted} cards created, but some pages failed:</p>
+                  <ul className="list-disc pl-5 text-sm text-amber-200">
+                    {stage.result.failed.map((i) => {
+                      const c = stage.chunks[i];
+                      return <li key={i}>{c.fromPage === c.toPage ? `Page ${c.fromPage}` : `Pages ${c.fromPage}–${c.toPage}`} failed</li>;
+                    })}
+                  </ul>
+                  <div className="flex gap-2">
+                    <Button onClick={() => retry(stage)}>Retry</Button>
+                    <Button variant="ghost" onClick={() => nav(`/decks/${stage.result.deckId}/review`, { state: { skipped: stage.result.skipped } })}>Review what we have</Button>
+                  </div>
+                </div>
+              )}
 
+            </>
+          </Step>
+        ))}
+      </Stepper>
       {error && <p className="mt-4 text-sm text-red-400" role="alert">{error}</p>}
     </div>
   );

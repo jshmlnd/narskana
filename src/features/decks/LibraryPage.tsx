@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/PageTitle';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { listMyDecks, type DeckWithCounts } from '../../data/decks';
@@ -5,6 +6,7 @@ import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 import { NewDeckDialog } from './NewDeckDialog';
 import { DeckTile } from './DeckTile';
+import { AnimatedRows } from '../../components/AnimatedRows';
 
 export function LibraryPage() {
   const nav = useNavigate();
@@ -16,7 +18,7 @@ export function LibraryPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <header className="mb-6 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Library</h1>
+        <PageTitle text="Library" />
         <div className="flex gap-2">
           <Button variant="ghost" onClick={() => setCreating(true)}>New deck</Button>
           <Link to="/upload"><Button>Upload</Button></Link>
@@ -29,13 +31,7 @@ export function LibraryPage() {
           <Link to="/upload"><Button className="mt-4">Upload a reviewer</Button></Link>
         </div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {decks.map((d) => (
-            <li key={d.id}>
-              <DeckTile deck={d} counts={d} />
-            </li>
-          ))}
-        </ul>
+        <AnimatedRows items={decks} render={(d) => <DeckTile deck={d} counts={d} />} />
       )}
       {creating && <NewDeckDialog onClose={() => setCreating(false)} onCreated={(d) => nav(`/decks/${d.id}`)} />}
     </div>

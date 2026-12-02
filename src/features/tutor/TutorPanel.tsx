@@ -1,3 +1,4 @@
+import { RollingNumber } from '../../components/RollingNumber';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../data/api';
 import { askTutor, tutorHistory, type TutorMessage } from '../../data/tutor';
@@ -53,7 +54,7 @@ export function TutorPanel({ deckId, deckTitle, cardId = null, cardStem = null, 
       <header className="flex items-start gap-3 border-b border-line p-4">
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-semibold">Tutor · {deckTitle}</h2>
-          {typeof remaining === 'number' && <p className="text-xs text-muted">{remaining} of 10 messages left today</p>}
+          {typeof remaining === 'number' && <p className="text-xs text-muted"><RollingNumber value={remaining} after=" of 10 messages left today" /></p>}
         </div>
         <Button variant="ghost" className="min-w-tap" onClick={onClose} aria-label="Close tutor">×</Button>
       </header>

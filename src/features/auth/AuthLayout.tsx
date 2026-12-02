@@ -1,3 +1,4 @@
+import Aurora from '../../components/reactbits/Aurora';
 import type { ReactNode } from 'react';
 import ShinyText from '../../components/reactbits/ShinyText';
 import { useReducedMotion } from '../../app/useReducedMotion';
@@ -5,8 +6,12 @@ import { useReducedMotion } from '../../app/useReducedMotion';
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
   const still = useReducedMotion();
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm space-y-6">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
+      {/* React Bits Aurora behind the login and sign-up forms; frozen for "reduce motion". */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[60vh] opacity-70" aria-hidden>
+        <Aurora colorStops={['#ec4899', '#7c3aed', '#ec4899']} amplitude={1.1} blend={0.6} paused={still} />
+      </div>
+      <div className="relative z-10 w-full max-w-sm space-y-6">
         <div className="text-center">
           <p className="text-4xl font-extrabold tracking-tight">
             Nars<ShinyText text="KaNa" color="#ec4899" shineColor="#fbcfe8" speed={3} disabled={still} />

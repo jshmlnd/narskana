@@ -5,7 +5,9 @@ import { listPublicDecks, type DeckWithCounts } from '../../data/decks';
 import type { ProfileRow } from '../../data/types';
 import { supabase } from '../../lib/supabase';
 import { refreshMe, useMe } from '../../app/useMe';
-import { Avatar } from '../../components/Avatar';
+import ProfileCard from '../../components/reactbits/ProfileCard';
+import { avatarSrc } from '../../lib/avatarSrc';
+import { initialImage } from '../../lib/initialImage';
 import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 import { DeckTile } from '../decks/DeckTile';
@@ -31,23 +33,32 @@ export function ProfilePage() {
   if (profile === undefined || me === undefined) return <Spinner />;
   if (!profile) return <p className="py-10 text-center text-muted">No one here by that name.</p>;
   const mine = me?.id === profile.id;
+  const photo = profile.avatar_url ? avatarSrc(profile.avatar_url) : initialImage(profile.display_name || profile.username);
 
   return (
     <div className="mx-auto max-w-5xl">
-      <header className="mb-6 flex items-start gap-4">
-        <Avatar profile={profile} size={72} />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-bold">{profile.display_name || profile.username}</h1>
-          <p className="text-muted">@{profile.username}</p>
-          {profile.bio && <p className="mt-2 whitespace-pre-line text-zinc-300">{profile.bio}</p>}
-          {mine && !editing && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button variant="ghost" onClick={() => setEditing(true)}>Edit profile</Button>
-              {me?.role === 'admin' && <Link to="/admin"><Button variant="ghost">Admin</Button></Link>}
-              <Button variant="ghost" onClick={async () => { await supabase.auth.signOut(); nav('/login'); }}>Log out</Button>
-            </div>
-          )}
+      <header className="mb-8 flex flex-col items-center gap-4">
+        {/* React Bits Profile Card: tilting holographic card with the avatar, name and handle. */}
+        <div className="w-full max-w-sm [&_button]:min-h-[44px]">
+          <ProfileCard
+            avatarUrl={photo}
+            miniAvatarUrl={photo}
+            name={profile.display_name || profile.username}
+            title={profile.bio ? profile.bio.slice(0, 60) : 'Nursing reviewee'}
+            handle={profile.username}
+            status={`${decks.length} public ${decks.length === 1 ? 'deck' : 'decks'}`}
+            contactText={mine && !editing ? 'Edit profile' : ''}
+            onContactClick={() => setEditing(true)}
+            enableMobileTilt={false}
+          />
         </div>
+        {profile.bio && profile.bio.length > 60 && <p className="max-w-prose whitespace-pre-line text-center text-zinc-300">{profile.bio}</p>}
+        {mine && !editing && (
+          <div className="flex flex-wrap justify-center gap-2">
+            {me?.role === 'admin' && <Link to="/admin"><Button variant="ghost">Admin</Button></Link>}
+            <Button variant="ghost" onClick={async () => { await supabase.auth.signOut(); nav('/login'); }}>Log out</Button>
+          </div>
+        )}
       </header>
 
       {editing && (

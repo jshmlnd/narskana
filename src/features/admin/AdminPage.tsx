@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/PageTitle';
 import { useState } from 'react';
 import { useMe } from '../../app/useMe';
 import { Spinner } from '../../components/Spinner';
@@ -12,7 +13,7 @@ export function AdminPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="mb-4 text-2xl font-bold">Admin</h1>
+      <PageTitle text="Admin" className="mb-4" />
       <div className="mb-6 flex gap-2" role="tablist">
         {(['reports', 'invites'] as const).map((t) => (
           <button

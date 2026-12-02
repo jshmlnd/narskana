@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/PageTitle';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dueCounts } from '../../data/reviews';
@@ -26,7 +27,7 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-1 text-2xl font-bold">Due today</h1>
+      <PageTitle text="Due today" className="mb-1" />
       <p className="mb-6 text-muted">A little every day beats cramming.</p>
       {!rows ? <Spinner /> : rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line p-10 text-center">

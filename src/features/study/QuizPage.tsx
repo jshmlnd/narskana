@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/PageTitle';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { listCards } from '../../data/cards';
@@ -9,7 +10,7 @@ import { AnswerNotes, LETTERS, McqView } from '../../components/McqView';
 import { SituationBlock } from '../../components/SituationBlock';
 import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
-import CountUp from '../../components/reactbits/CountUp';
+import Counter from '../../components/reactbits/Counter';
 import { useReducedMotion } from '../../app/useReducedMotion';
 import { OfflineDeckNotice } from '../../components/OfflineDeckNotice';
 
@@ -84,7 +85,7 @@ export function QuizPage() {
       <div className="mx-auto max-w-2xl">
         <div className="py-10 text-center">
           <p className="text-6xl font-extrabold text-accent" aria-label={`${score} / ${answers.length}`}>
-            {still ? score : <CountUp to={score} duration={1} trigger="load" />}
+            {still ? score : <Counter value={score} fontSize="1em" fontWeight="inherit" textColor="inherit" />}
             <span className="text-muted"> / {answers.length}</span>
           </p>
           <p className="mt-2 text-muted">{missed.length ? `${missed.length} to review` : 'Perfect score!'}</p>
@@ -113,7 +114,7 @@ export function QuizPage() {
     return (
       <div className="mx-auto max-w-2xl">
         <Link to={`/decks/${id}`} className="inline-flex min-h-tap items-center pr-3 text-sm text-muted">← Deck</Link>
-        <h1 className="mb-4 mt-1 text-2xl font-bold">Quiz</h1>
+        <PageTitle text="Quiz" className="mb-4 mt-1" />
         {picker}
         <p className="py-10 text-center text-muted">No cards in this set.</p>
       </div>
@@ -128,7 +129,7 @@ export function QuizPage() {
         <Link to={`/decks/${id}`} className="inline-flex min-h-tap items-center pr-3">← Deck</Link>
         <span>{index + 1} / {questions.length}</span>
       </div>
-      <h1 className="mb-4 text-2xl font-bold">Quiz</h1>
+      <PageTitle text="Quiz" className="mb-4" />
       {index === 0 && !current && picker}
 
       <div className="rounded-2xl border border-line bg-surface p-5 sm:p-8">

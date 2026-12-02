@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/PageTitle';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { finishDraft } from '../../data/decks';
 import { Button } from '../../components/Button';
@@ -22,7 +23,7 @@ export function ReviewDraftPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">Review your new deck</h1>
+      <PageTitle text="Review your new deck" />
       <p className="mb-4 mt-1 text-muted">
         {deck.title} · {cards.length} cards. The AI picked an answer for each question. Tap ✓ if it's right or tap the correct
         letter to fix it. Anything you don't check stays marked <span className="text-amber-300">Unverified</span>, and you can confirm it later.

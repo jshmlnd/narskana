@@ -1,3 +1,5 @@
+import { RollingNumber } from '../../components/RollingNumber';
+import { PageTitle } from '../../components/PageTitle';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { importDeck } from '../../data/decks';
@@ -39,12 +41,12 @@ export function PublicDeckView({ deck, owner, counts, cards }: Props) {
     <div className="mx-auto max-w-3xl">
       <header className="mb-4">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-2xl font-bold">{deck.title}</h1>
+          <PageTitle text={deck.title} />
           <DeckLike deckId={deck.id} isOwner={false} />
         </div>
         <p className="text-muted">
           by <Link to={`/u/${owner.username}`} className="text-accent">@{owner.username}</Link>
-          {' · '}{counts.card_count} cards · <span>{counts.confirmed_count}/{counts.card_count} confirmed</span>
+          {' · '}{counts.card_count} cards · <RollingNumber value={counts.confirmed_count} after={`/${counts.card_count} confirmed`} />
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to={`/decks/${deck.id}/flashcards`}><Button disabled={!cards.length}>Flashcards</Button></Link>

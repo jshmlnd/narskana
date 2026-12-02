@@ -7,6 +7,7 @@ import type { Rating } from '../../lib/srs';
 import { McqView, AnswerNotes } from '../../components/McqView';
 import { Spinner } from '../../components/Spinner';
 import { SessionComplete } from './SessionComplete';
+import Stack from '../../components/reactbits/Stack';
 import { TutorPanel } from '../tutor/TutorPanel';
 import { getDeck } from '../../data/decks';
 import { OfflineDeckNotice } from '../../components/OfflineDeckNotice';
@@ -86,8 +87,10 @@ export function FlashcardsPage() {
         <span>{index + 1} / {queue.length}</span>
       </div>
 
+      {/* React Bits Stack: the current card on top, the next ones peeking behind. Its own drag springs back;
+          the swipe handler here decides Good/Again. Remounted per card so the top is always the current one. */}
       <div
-        className="flex-1 touch-pan-y select-none rounded-2xl border border-line bg-surface p-5 sm:p-8"
+        className="relative mt-12 h-[min(58vh,540px)] touch-pan-y select-none"
         onPointerDown={(e) => { if (flipped) swipeStart.current = e.clientX; }}
         onPointerUp={(e) => {
           if (swipeStart.current === null) return;
@@ -97,20 +100,40 @@ export function FlashcardsPage() {
           else if (dx < -SWIPE_PX) rate(1);
         }}
       >
-        {card.type === 'mcq' ? (
-          <McqView card={card} situation={situation} showAnswer={flipped} />
-        ) : (
-          <div>
-            <p className="text-lg font-medium">{card.front}</p>
-            {flipped && (
-              <>
-                <hr className="my-4 border-line" />
-                <p className="text-lg">{card.back}</p>
-                <AnswerNotes card={card} />
-              </>
-            )}
-          </div>
-        )}
+        <Stack
+          key={`${card.id}-${index}`}
+          layout="deck"
+          visible={3}
+          depth={0.7}
+          spread={0.7}
+          tilt={12}
+          threshold={100000}
+          radius={16}
+          style={{ width: '100%', height: '100%' }}
+          cards={[
+            <div key="face" className="h-full w-full overflow-y-auto rounded-2xl border border-line bg-surface p-5 sm:p-8">
+              {card.type === 'mcq' ? (
+                <McqView card={card} situation={situation} showAnswer={flipped} />
+              ) : (
+                <div>
+                  <p className="text-lg font-medium">{card.front}</p>
+                  {flipped && (
+                    <>
+                      <hr className="my-4 border-line" />
+                      <p className="text-lg">{card.back}</p>
+                      <AnswerNotes card={card} />
+                    </>
+                  )}
+                </div>
+              )}
+            </div>,
+            ...queue.slice(index + 1, index + 3).map((next) => (
+              <div key={next.id} aria-hidden className="flex h-full w-full items-center justify-center rounded-2xl border border-line bg-raised">
+                <span className="text-2xl font-extrabold text-accent/40">NarsKaNa</span>
+              </div>
+            )),
+          ]}
+        />
       </div>
 
       {error && <p className="mt-3 text-sm text-red-400" role="alert">{error}</p>}
