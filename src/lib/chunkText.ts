@@ -2,16 +2,30 @@ export type Chunk = { text: string; carry: string | null; fromPage: number; toPa
 
 type Block = { text: string; from: number; to: number; situation: boolean };
 
-const BOUNDARY = /^\s*(Situation\b|\d{1,3}\.\s)/i;
+const SITUATION = /^\s*Situation\b/i;
+const NUMBERED = /^\s*(\d{1,3})\.\s/;
+const MAX_NUMBER_GAP = 5; // tolerate a few question numbers lost in extraction
 
 function toBlocks(pages: string[], firstPage: number): Block[] {
   const blocks: Block[] = [];
+  let lastQuestion: number | null = null;
+  // A numbered line starts a new question only if it continues the numbering, so
+  // "1. Fever / 2. Rash" sub-items inside question 5 stay with question 5.
+  const isQuestionStart = (line: string) => {
+    const n = Number(NUMBERED.exec(line)?.[1]);
+    if (!n) return false;
+    if (lastQuestion !== null && (n <= lastQuestion || n > lastQuestion + MAX_NUMBER_GAP)) return false;
+    lastQuestion = n;
+    return true;
+  };
   pages.forEach((page, i) => {
     const pageNo = firstPage + i;
     for (const line of page.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
       const last = blocks[blocks.length - 1];
-      if (!last || BOUNDARY.test(line)) {
-        blocks.push({ text: line, from: pageNo, to: pageNo, situation: /^\s*Situation\b/i.test(line) });
+      const situation = SITUATION.test(line);
+      if (situation) lastQuestion = null; // the next numbered line is a question, whatever its number
+      if (!last || situation || isQuestionStart(line)) {
+        blocks.push({ text: line, from: pageNo, to: pageNo, situation });
       } else {
         last.text += line;
         last.to = pageNo;

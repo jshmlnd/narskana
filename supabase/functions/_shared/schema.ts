@@ -47,13 +47,13 @@ function parseCard(c: unknown, situationKeys: Set<string>): GenMcq | GenBasic | 
 }
 
 /** Drops invalid cards (counted in `dropped`); throws SchemaError only if the shape is unusable. */
-export function parseGeneratedChunk(raw: unknown): { chunk: GeneratedChunk; dropped: number } {
+export function parseGeneratedChunk(raw: unknown, opts: { extraSituationKeys?: string[] } = {}): { chunk: GeneratedChunk; dropped: number } {
   if (!isObj(raw) || !Array.isArray(raw.cards)) throw new SchemaError('AI output has no cards array');
   const situations: GenSituation[] = (Array.isArray(raw.situations) ? raw.situations : [])
     .filter(isObj)
     .map((s) => ({ key: str(s.key), text: str(s.text) }))
     .filter((s) => s.key && s.text);
-  const keys = new Set(situations.map((s) => s.key));
+  const keys = new Set([...situations.map((s) => s.key), ...(opts.extraSituationKeys ?? [])]);
   const cards = raw.cards.map((c) => parseCard(c, keys));
   const kept = cards.filter((c): c is GenMcq | GenBasic => c !== null);
   return {

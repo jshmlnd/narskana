@@ -26,14 +26,15 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   try {
     for (let i = 0; i < todo.length; i += BATCH) {
       const batch = todo.slice(i, i + BATCH);
-      const ids = new Set(batch.map((c) => c.id));
+      const byId = new Map(batch.map((c) => [c.id, c]));
       const raw = (await deps.groq({ apiKey: deps.apiKey, model: deps.model, system: RATIONALE_SYSTEM, user: buildRationalePrompt(batch), maxTokens: 2000 })) as { rationales?: unknown };
       const items = Array.isArray(raw?.rationales) ? raw.rationales : [];
       for (const item of items as { id?: unknown; rationale?: unknown }[]) {
-        if (typeof item?.id !== 'string' || !ids.has(item.id) || typeof item.rationale !== 'string' || !item.rationale.trim()) continue;
-        await deps.db.saveRationale(item.id, item.rationale.trim());
-        ids.delete(item.id); // a duplicate id in the reply must not be saved twice
-        rewritten++;
+        if (typeof item?.id !== 'string' || !byId.has(item.id) || typeof item.rationale !== 'string' || !item.rationale.trim()) continue;
+        const explained = byId.get(item.id)!;
+        byId.delete(item.id); // a duplicate id in the reply must not be saved twice
+        // Saved only if the answer wasn't changed again while Groq was writing.
+        if (await deps.db.saveRationale(item.id, item.rationale.trim(), explained.correct_index)) rewritten++;
       }
     }
   } catch (e) {

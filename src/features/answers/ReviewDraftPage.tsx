@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { finishDraft } from '../../data/decks';
 import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
@@ -9,6 +9,7 @@ import { useRationaleRewrite } from './useRationaleRewrite';
 export function ReviewDraftPage() {
   const { id } = useParams() as { id: string };
   const nav = useNavigate();
+  const skipped = (useLocation().state as { skipped?: number } | null)?.skipped ?? 0;
   const { deck, cards, situations, reload } = useDeckCards(id);
   const rewrite = useRationaleRewrite(id, { onDone: reload, hasStale: cards.some((c) => c.rationale_stale) });
 
@@ -22,6 +23,12 @@ export function ReviewDraftPage() {
         {deck.title} · {cards.length} cards. The AI picked an answer for each question. Tap ✓ if it's right or tap the correct
         letter to fix it. Anything you don't check stays marked <span className="text-amber-300">Unverified</span>, and you can confirm it later.
       </p>
+      {skipped > 0 && (
+        <p className="mb-4 rounded-xl border border-amber-400/40 bg-amber-400/5 p-3 text-sm text-amber-200">
+          {skipped} {skipped === 1 ? 'question was' : 'questions were'} skipped because the question number was already used (for example, numbering that restarts at 1).
+          Add them with “Add card” on the deck page if you need them.
+        </p>
+      )}
       <AnswerReviewList cards={cards} situations={situations} mode="draft" onAnswerChanged={rewrite.markDirty} rewriteStatus={rewrite.status} onRetryRewrite={rewrite.flush} />
       <div className="sticky bottom-20 mt-6 lg:bottom-4">
         <Button className="w-full" onClick={async () => { await finishDraft(id); await rewrite.flush(); nav(`/decks/${id}`); }}>

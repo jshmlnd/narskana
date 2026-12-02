@@ -1,0 +1,49 @@
+{
+  "version": "5",
+  "specifiers": {
+    "jsr:@std/assert@1": "1.0.19",
+    "jsr:@std/internal@^1.0.12": "1.0.14"
+  },
+  "jsr": {
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
+      "dependencies": [
+        "jsr:@std/internal"
+      ]
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    }
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@supabase/supabase-js@^2.120.0",
+        "npm:@testing-library/jest-dom@8",
+        "npm:@testing-library/react@^16.3.3",
+        "npm:@testing-library/user-event@^14.6.13",
+        "npm:@types/react-dom@^18.3.7",
+        "npm:@types/react@^18.3.32",
+        "npm:@vitejs/plugin-react@^6.3.0",
+        "npm:autoprefixer@^10.7.1",
+        "npm:jsdom@^31.0.1",
+        "npm:jszip@^3.10.2",
+        "npm:mammoth@^1.13.0",
+        "npm:motion@^12.43.0",
+        "npm:pdf-lib@^1.17.1",
+        "npm:pdfjs-dist@^6.5.438",
+        "npm:postcss@^8.5.34",
+        "npm:react-dom@^18.3.1",
+        "npm:react-router-dom@^6.30.6",
+        "npm:react@^18.3.1",
+        "npm:supabase@^3.5.0",
+        "npm:tailwindcss@^3.4.19",
+        "npm:tesseract.js@7",
+        "npm:ts-fsrs@^6.0.1",
+        "npm:typescript@^7.0.2",
+        "npm:vite@^8.4.0",
+        "npm:vitest@^5.1.2"
+      ]
+    }
+  }
+}

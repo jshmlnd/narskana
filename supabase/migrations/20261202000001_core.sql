@@ -69,7 +69,8 @@ create table public.cards (
   constraint basic_shape check (type <> 'basic' or (front is not null and back is not null))
 );
 create index cards_deck_idx on public.cards(deck_id, position);
-create unique index cards_deck_source_number_uq on public.cards(deck_id, source_number) where source_number is not null;
+-- Plain (not partial) so PostgREST upsert(onConflict) can target it; NULL numbers never conflict.
+alter table public.cards add constraint cards_deck_source_number_uq unique (deck_id, source_number);
 
 -- updated_at
 create function public.touch_updated_at() returns trigger language plpgsql as $$
@@ -200,3 +201,11 @@ begin
 end $$;
 revoke execute on function public.upsert_situations(uuid, text[]) from public, anon, authenticated;
 grant execute on function public.upsert_situations(uuid, text[]) to service_role;
+
+-- A Groq rate-limit reply did no work, so it gives its chunk call back.
+create function public.release_chunk_call(p_generation uuid)
+returns void language sql security definer set search_path = public as $$
+  update public.generations set chunk_calls = greatest(chunk_calls - 1, 0) where id = p_generation;
+$$;
+revoke execute on function public.release_chunk_call(uuid) from public, anon, authenticated;
+grant execute on function public.release_chunk_call(uuid) to service_role;

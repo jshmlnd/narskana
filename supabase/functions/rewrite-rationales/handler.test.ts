@@ -23,7 +23,7 @@ it('rewrites all stale cards in batches of 10', async () => {
   expect(await res.json()).toEqual({ rewritten: 23, remainingStale: 0 });
   expect(deps.groq).toHaveBeenCalledTimes(3);
   expect(deps.db.saveRationale).toHaveBeenCalledTimes(23);
-  expect(deps.db.saveRationale).toHaveBeenCalledWith('c0', 'new c0');
+  expect(deps.db.saveRationale).toHaveBeenCalledWith('c0', 'new c0', 1); // only if the answer is still the one explained
   expect(deps.db.consumeUsage).toHaveBeenCalledWith('user1', 'rationale', '2026-12-02', 200, 23);
 });
 
@@ -45,7 +45,7 @@ it('ignores rationales for ids outside the batch', async () => {
   deps.groq.mockResolvedValue({ rationales: [{ id: 'c0', rationale: 'ok' }, { id: 'intruder', rationale: 'x' }] });
   await handle(post({ deckId: 'deck1' }), deps);
   expect(deps.db.saveRationale).toHaveBeenCalledTimes(1);
-  expect(deps.db.saveRationale).toHaveBeenCalledWith('c0', 'ok');
+  expect(deps.db.saveRationale).toHaveBeenCalledWith('c0', 'ok', 1);
 });
 
 it('passes rate limits back and saves nothing', async () => {
@@ -64,4 +64,15 @@ it('does nothing (and uses no quota) when nothing is stale', async () => {
   const res = await handle(post({ deckId: 'deck1' }), deps);
   expect(await res.json()).toEqual({ rewritten: 0, remainingStale: 0 });
   expect(deps.db.consumeUsage).not.toHaveBeenCalled();
+});
+
+it('does not count an explanation skipped because the answer changed mid-rewrite', async () => {
+  const deps = fakeDeps();
+  deps.db.staleCards.mockResolvedValue(stale(2));
+  deps.db.consumeUsage.mockResolvedValue(2);
+  deps.db.countStale.mockResolvedValue(1);
+  deps.groq.mockImplementation(echo);
+  deps.db.saveRationale.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const res = await handle(post({ deckId: 'deck1' }), deps);
+  expect(await res.json()).toEqual({ rewritten: 1, remainingStale: 1 });
 });

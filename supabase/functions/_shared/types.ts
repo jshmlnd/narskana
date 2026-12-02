@@ -25,6 +25,7 @@ export interface Db {
   createGeneration(userId: string, deckId: string): Promise<string>;
   getGeneration(id: string): Promise<{ user_id: string; deck_id: string } | null>;
   claimChunkCall(id: string, userId: string): Promise<boolean>;
+  releaseChunkCall(id: string): Promise<void>;
   /** Returns text -> situation id, reusing existing rows with the same normalized text. */
   upsertSituations(deckId: string, texts: string[]): Promise<Record<string, string>>;
   /** Inserts, skipping duplicate (deck_id, source_number); returns inserted count. */
@@ -32,7 +33,8 @@ export interface Db {
   deckOwner(deckId: string): Promise<string | null>;
   staleCards(deckId: string, limit: number): Promise<StaleCard[]>;
   countStale(deckId: string): Promise<number>;
-  saveRationale(cardId: string, text: string): Promise<void>;
+  /** Saves and clears the stale flag only if correct_index still equals the explained answer. */
+  saveRationale(cardId: string, text: string, explainedIndex: number): Promise<boolean>;
 }
 
 export type Deps = {

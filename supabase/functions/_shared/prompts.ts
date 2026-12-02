@@ -6,7 +6,7 @@ First decide the mode:
 
 For every multiple-choice card, choose the answer a PNLE examiner would mark correct and set correct_index (0 = A). Write rationale as ONE sentence of at most 30 words explaining why that answer is right.
 
-Situations: paragraphs starting "Situation" give context to the questions after them. Output each as a situation with a short key ("s1", "s2"…) and its full text, and set situation_key on the questions it covers. If CARRIED SITUATION is given, it applies to the questions at the start of the text until a new Situation appears: output it as a situation with exactly the same text.
+Situations: paragraphs starting "Situation" give context to the questions after them. Output each as a situation with a short key ("s1", "s2"…) and its full text, and set situation_key on the questions it covers. If CARRIED SITUATION is given, it applies to the questions at the start of the text until a new Situation appears: set situation_key "carry" on those questions and do not repeat it in "situations".
 
 Ignore exam instructions, headers, answer-sheet directions and page furniture.
 

@@ -5,7 +5,7 @@ import { callFunction } from '../../data/api';
 import { getRemaining } from '../../data/usage';
 import { chunkText, type Chunk } from '../../lib/chunkText';
 import { extractDocument, FileTooLargeError, UnsupportedFileError } from '../../lib/extract';
-import { DailyLimitError, EmptyDocumentError, retryChunks, runGeneration, type GenDeps, type GenResult } from './runGeneration';
+import { DailyLimitError, EmptyDocumentError, retryChunks, runGeneration, TooManyChunksError, type GenDeps, type GenResult } from './runGeneration';
 
 const deps: GenDeps = {
   start: (filename) => callFunction('start-generation', { filename }),
@@ -50,7 +50,7 @@ export function UploadPage() {
 
   function finish(result: GenResult, chunks: Chunk[]) {
     if (result.failed.length) setStage({ kind: 'partial', result, chunks });
-    else nav(`/decks/${result.deckId}/review`);
+    else nav(`/decks/${result.deckId}/review`, { state: { skipped: result.skipped } });
   }
 
   async function generate(s: Extract<Stage, { kind: 'ready' }>) {
@@ -65,6 +65,7 @@ export function UploadPage() {
       setError(
         e instanceof DailyLimitError ? "You've used all 5 AI generations for today. They reset at midnight."
           : e instanceof EmptyDocumentError ? 'Those pages have no text.'
+          : e instanceof TooManyChunksError ? 'That is too much for one deck. Pick a smaller page range (about 30 pages of dense text) and make several decks.'
           : 'Something went wrong starting the generation. Check your connection and try again.',
       );
     }
@@ -74,7 +75,7 @@ export function UploadPage() {
     const { generationId, deckId, failed } = s.result;
     setStage({ kind: 'generating', done: 0, total: failed.length });
     const again = await retryChunks(generationId, deckId, s.chunks, failed, deps, (done, total) => setStage({ kind: 'generating', done, total }));
-    finish({ ...again, inserted: s.result.inserted + again.inserted, dropped: s.result.dropped + again.dropped }, s.chunks);
+    finish({ ...again, inserted: s.result.inserted + again.inserted, dropped: s.result.dropped + again.dropped, skipped: s.result.skipped + again.skipped }, s.chunks);
   }
 
   return (
@@ -131,7 +132,7 @@ export function UploadPage() {
           </ul>
           <div className="flex gap-2">
             <Button onClick={() => retry(stage)}>Retry</Button>
-            <Button variant="ghost" onClick={() => nav(`/decks/${stage.result.deckId}/review`)}>Review what we have</Button>
+            <Button variant="ghost" onClick={() => nav(`/decks/${stage.result.deckId}/review`, { state: { skipped: stage.result.skipped } })}>Review what we have</Button>
           </div>
         </div>
       )}

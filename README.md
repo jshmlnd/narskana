@@ -10,7 +10,7 @@ Flashcard and quiz study tool for Filipino nursing reviewees.
 4. `npx supabase db reset` (applies migrations and seeds invite code `LOCALDEV`).
 5. `npm run dev`
 
-Tests: `npm test` (app + Edge Function logic) and `npx supabase test db` (database rules).
+Tests: `npm test` (app + Edge Function logic), `npx supabase test db` (database rules) and `npm run test:functions-db` (Edge Functions' real data layer; needs Deno and the local stack).
 
 ## Invite codes
 

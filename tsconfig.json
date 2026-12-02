@@ -28,6 +28,7 @@
   ],
   "exclude": [
     "supabase/functions/_shared/db.ts",
-    "supabase/functions/*/index.ts"
+    "supabase/functions/*/index.ts",
+    "supabase/functions/**/*.deno.ts"
   ]
 }

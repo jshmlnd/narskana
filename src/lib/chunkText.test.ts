@@ -47,3 +47,24 @@ it('tracks which pages each chunk spans', () => {
   const chunks = chunkText(['1. ' + 'a'.repeat(30) + '\n', '2. ' + 'b'.repeat(30) + '\n'], 40);
   expect(chunks.map((c) => [c.fromPage, c.toPage])).toEqual([[1, 1], [2, 2]]);
 });
+
+it('never splits a question from its numbered sub-items', () => {
+  const q5 = '5. Which are signs of measles?\n1. Fever\n2. Rash\n3. Koplik spots\nA. 1 and 2\nB. 1, 2 and 3\n';
+  const doc = '4. Previous question\nA. a\nB. b\n' + q5 + '6. Next question\nA. a\nB. b\n';
+  const chunks = chunkText([doc], q5.length + 5);
+  const withSubItems = chunks.find((c) => c.text.includes('1. Fever'))!;
+  expect(withSubItems.text).toContain('5. Which are signs of measles?');
+  expect(withSubItems.text).toContain('B. 1, 2 and 3');
+});
+
+it('still splits after a skipped question number', () => {
+  const doc = '1. One\nA. a\n2. Two\nA. a\n4. Four (3 was lost)\nA. a\n5. Five\nA. a\n';
+  const chunks = chunkText([doc], 20);
+  expect(chunks.some((c) => c.text.startsWith('5. Five'))).toBe(true);
+});
+
+it('numbering restarts after a Situation (numbered instructions before question 1)', () => {
+  const doc = 'INSTRUCTIONS\n1. Shade one box\n2. Avoid erasures\n3. Use pencil\nSituation 1: Nurse.\n1. Real question one\nA. a\nB. b\n2. Real question two\nA. a\n';
+  const chunks = chunkText([doc], 40);
+  expect(chunks.some((c) => c.text.startsWith('1. Real question one'))).toBe(true);
+});

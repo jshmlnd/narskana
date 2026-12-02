@@ -9,12 +9,13 @@ export function fakeDeps(opts: { userId?: string | null } = {}) {
     createGeneration: vi.fn().mockResolvedValue('gen1'),
     getGeneration: vi.fn().mockResolvedValue({ user_id: 'user1', deck_id: 'deck1' }),
     claimChunkCall: vi.fn().mockResolvedValue(true),
+    releaseChunkCall: vi.fn().mockResolvedValue(undefined),
     upsertSituations: vi.fn().mockResolvedValue({}),
     insertCards: vi.fn().mockResolvedValue(0),
     deckOwner: vi.fn().mockResolvedValue('user1'),
     staleCards: vi.fn().mockResolvedValue([]),
     countStale: vi.fn().mockResolvedValue(0),
-    saveRationale: vi.fn().mockResolvedValue(undefined),
+    saveRationale: vi.fn().mockResolvedValue(true),
   };
   return {
     userId: vi.fn().mockResolvedValue(opts.userId === undefined ? 'user1' : opts.userId),

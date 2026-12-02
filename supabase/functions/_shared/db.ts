@@ -1,3 +1,4 @@
+/// <reference lib="deno.ns" />
 // Real dependencies for Edge Functions (Deno only — not imported by tests).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import type { CardInsert, Db, Deps } from './types.ts';
@@ -38,6 +39,9 @@ const db: Db = {
   async claimChunkCall(id, userId) {
     return must(await service.rpc('claim_chunk_call', { p_generation: id, p_user: userId })) as boolean;
   },
+  async releaseChunkCall(id) {
+    maybe(await service.rpc('release_chunk_call', { p_generation: id }));
+  },
   async upsertSituations(deckId, texts) {
     const rows = must(await service.rpc('upsert_situations', { p_deck: deckId, p_texts: texts })) as { text: string; id: string }[];
     return Object.fromEntries(rows.map((r) => [r.text, r.id]));
@@ -61,8 +65,9 @@ const db: Db = {
     if (r.error) throw r.error;
     return r.count ?? 0;
   },
-  async saveRationale(cardId, text) {
-    must(await service.from('cards').update({ rationale: text, rationale_stale: false }).eq('id', cardId).select('id'));
+  async saveRationale(cardId, text, explainedIndex) {
+    const rows = must(await service.from('cards').update({ rationale: text, rationale_stale: false }).eq('id', cardId).eq('correct_index', explainedIndex).select('id'));
+    return rows.length > 0;
   },
 };
 
