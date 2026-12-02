@@ -11,9 +11,13 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.6"
+    "react-router-dom": "^6.30.6",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
@@ -24,7 +28,9 @@
     "@vitejs/plugin-react": "^6.3.0",
     "autoprefixer": "^10.7.1",
     "jsdom": "^31.0.1",
+    "pdf-lib": "^1.17.1",
     "postcss": "^8.5.34",
+    "supabase": "^3.5.0",
     "tailwindcss": "^3.4.19",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",

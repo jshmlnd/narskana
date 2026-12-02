@@ -1,0 +1,21 @@
+# NarsKaNa
+
+Flashcard and quiz study tool for Filipino nursing reviewees.
+
+## Local setup
+
+1. Node 20+, Docker Desktop running.
+2. `npm install`
+3. `npx supabase start` then copy `API_URL` and the anon key into `.env.local` (see `.env.example`).
+4. `npx supabase db reset` (applies migrations and seeds invite code `LOCALDEV`).
+5. `npm run dev`
+
+Tests: `npm test` (app + Edge Function logic) and `npx supabase test db` (database rules).
+
+## Invite codes
+
+Sign-up is invite-only. Until the admin page exists, create codes in the Supabase SQL editor:
+
+```sql
+insert into public.invite_codes (code, max_uses) values ('CLASSMATES', 10);
+```
