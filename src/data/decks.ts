@@ -85,3 +85,10 @@ export async function getDeckView(id: string): Promise<{ deck: DeckRow; owner: O
   const counts = (await cardCounts([id]))[id] ?? { card_count: 0, confirmed_count: 0 };
   return { deck, owner, counts };
 }
+
+export async function listPublicDecks(ownerId: string): Promise<DeckWithCounts[]> {
+  const { data, error } = await supabase.from('decks').select('*').eq('owner_id', ownerId).eq('visibility', 'public').order('updated_at', { ascending: false });
+  if (error) throw error;
+  const counts = await cardCounts(data.map((d) => d.id));
+  return data.map((d) => ({ ...d, ...(counts[d.id] ?? { card_count: 0, confirmed_count: 0 }) }));
+}

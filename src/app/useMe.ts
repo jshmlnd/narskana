@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { ProfileRow } from '../data/types';
 
+// One shared copy of the signed-in profile; every mounted useMe re-renders when it changes.
 let cached: Promise<ProfileRow | null> | null = null;
+const listeners = new Set<() => void>();
 
 async function loadMe(): Promise<ProfileRow | null> {
   const { data } = await supabase.auth.getUser();
@@ -11,20 +13,23 @@ async function loadMe(): Promise<ProfileRow | null> {
   return (profile as ProfileRow | null) ?? null;
 }
 
-supabase.auth.onAuthStateChange(() => { cached = null; });
-
-/** Clears the cached profile, e.g. after editing it. */
-export function refreshMe() {
-  cached = null;
+/** Replace the shared profile (after an edit) or drop it so it reloads; all screens update. */
+export function refreshMe(profile?: ProfileRow) {
+  cached = profile ? Promise.resolve(profile) : null;
+  listeners.forEach((l) => l());
 }
+
+supabase.auth.onAuthStateChange(() => refreshMe());
 
 /** The signed-in user's profile; undefined while loading. */
 export function useMe(): ProfileRow | null | undefined {
   const [me, setMe] = useState<ProfileRow | null | undefined>(undefined);
   useEffect(() => {
     let alive = true;
-    (cached ??= loadMe()).then((p) => alive && setMe(p));
-    return () => { alive = false; };
+    const load = () => { (cached ??= loadMe()).then((p) => alive && setMe(p)); };
+    listeners.add(load);
+    load();
+    return () => { alive = false; listeners.delete(load); };
   }, []);
   return me;
 }

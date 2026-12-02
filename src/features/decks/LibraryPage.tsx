@@ -4,6 +4,7 @@ import { listMyDecks, type DeckWithCounts } from '../../data/decks';
 import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 import { NewDeckDialog } from './NewDeckDialog';
+import { DeckTile } from './DeckTile';
 
 export function LibraryPage() {
   const nav = useNavigate();
@@ -31,14 +32,7 @@ export function LibraryPage() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {decks.map((d) => (
             <li key={d.id}>
-              <Link to={d.draft ? `/decks/${d.id}/review` : `/decks/${d.id}`} className="block min-h-tap rounded-2xl border border-line bg-surface p-4 hover:border-accent">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-semibold leading-snug">{d.title}</p>
-                  {d.draft && <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-accent">Draft — review</span>}
-                </div>
-                {d.subject && <p className="mt-1 text-sm text-muted">{d.subject}</p>}
-                <p className="mt-3 text-sm text-muted">{d.card_count} cards · {d.confirmed_count}/{d.card_count} confirmed</p>
-              </Link>
+              <DeckTile deck={d} counts={d} />
             </li>
           ))}
         </ul>

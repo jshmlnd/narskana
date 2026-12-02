@@ -11,6 +11,7 @@ import { FlashcardsPage } from '../features/study/FlashcardsPage';
 import { QuizPage } from '../features/study/QuizPage';
 import { ReviewDraftPage } from '../features/answers/ReviewDraftPage';
 import { CheckAnswersPage } from '../features/answers/CheckAnswersPage';
+import { ProfilePage } from '../features/profiles/ProfilePage';
 
 export function AppRoutes() {
   return (
@@ -26,6 +27,7 @@ export function AppRoutes() {
         <Route path="/decks/:id/quiz" element={<QuizPage />} />
         <Route path="/decks/:id/review" element={<ReviewDraftPage />} />
         <Route path="/decks/:id/check" element={<CheckAnswersPage />} />
+        <Route path="/u/:username" element={<ProfilePage />} />
       </Route>
     </Routes>
   );
