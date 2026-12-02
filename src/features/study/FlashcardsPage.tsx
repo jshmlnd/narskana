@@ -7,6 +7,8 @@ import type { Rating } from '../../lib/srs';
 import { McqView, AnswerNotes } from '../../components/McqView';
 import { Spinner } from '../../components/Spinner';
 import { SessionComplete } from './SessionComplete';
+import { TutorPanel } from '../tutor/TutorPanel';
+import { getDeck } from '../../data/decks';
 
 const RATINGS: { rating: Rating; label: string; cls: string }[] = [
   { rating: 1, label: 'Again', cls: 'bg-red-500/15 text-red-300' },
@@ -23,11 +25,14 @@ export function FlashcardsPage() {
   const [index, setIndex] = useState(0);
   const [reviewed, setReviewed] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const [deckTitle, setDeckTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
   const swipeStart = useRef<number | null>(null);
 
   useEffect(() => {
     Promise.all([getStudyQueue(id), listCards(id)]).then(([q, c]) => { setQueue(q); setSituations(c.situations); });
+    getDeck(id).then((d) => setDeckTitle(d?.title ?? '')).catch(() => {});
   }, [id]);
 
   const card = queue?.[index];
@@ -119,7 +124,13 @@ export function FlashcardsPage() {
             Show answer
           </button>
         )}
-        {flipped && <p className="mt-2 text-center text-xs text-muted">Swipe right for Good, left for Again</p>}
+        {flipped && (
+          <div className="mt-2 flex items-center justify-between text-xs text-muted">
+            <span>Swipe right for Good, left for Again</span>
+            <button className="min-h-tap px-2 text-accent" onClick={() => setTutorOpen(true)}>Ask about this card</button>
+          </div>
+        )}
+        {tutorOpen && <TutorPanel deckId={id} deckTitle={deckTitle} cardId={card.id} cardStem={card.type === 'mcq' ? card.stem : card.front} onClose={() => setTutorOpen(false)} />}
       </div>
     </div>
   );

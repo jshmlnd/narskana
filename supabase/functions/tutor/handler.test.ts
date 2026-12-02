@@ -88,3 +88,22 @@ it('the system prompt keeps the tutor on this deck', () => {
   expect(TUTOR_SYSTEM).toMatch(/this deck/i);
   expect(TUTOR_SYSTEM).toMatch(/UNVERIFIED/);
 });
+
+it('a failed AI call gives the message back', async () => {
+  for (const failure of [new GroqRateLimitError(1000), new Error('Groq error 401')]) {
+    const d = deps();
+    d.groq.mockRejectedValue(failure);
+    await handle(post(req), d).catch(() => {});
+    expect(d.db.refundUsage).toHaveBeenCalledWith('user1', 'tutor', '2026-12-02', 1);
+  }
+  const d = deps();
+  d.groq.mockResolvedValue({});
+  await handle(post(req), d);
+  expect(d.db.refundUsage).toHaveBeenCalledWith('user1', 'tutor', '2026-12-02', 1);
+});
+
+it('a successful answer keeps the message counted', async () => {
+  const d = deps();
+  await handle(post(req), d);
+  expect(d.db.refundUsage).not.toHaveBeenCalled();
+});

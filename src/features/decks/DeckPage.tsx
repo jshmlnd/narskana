@@ -13,6 +13,7 @@ import { VisibilityControl } from './VisibilityControl';
 import { ShareButton } from './ShareButton';
 import { PublicDeckView } from './PublicDeckView';
 import { DeckLike } from './DeckLike';
+import { TutorPanel } from '../tutor/TutorPanel';
 
 type Editing = { card: CardRow | null } | null; // card null = new card
 
@@ -26,6 +27,7 @@ export function DeckPage() {
   const [cards, setCards] = useState<CardRow[]>([]);
   const [situations, setSituations] = useState<Record<string, SituationRow>>({});
   const [editing, setEditing] = useState<Editing>(null);
+  const [tutorOpen, setTutorOpen] = useState(false);
   const wide = useMediaQuery(WIDE);
 
   const load = useCallback(async () => {
@@ -99,6 +101,7 @@ export function DeckPage() {
           <Link to={`/decks/${id}/quiz`}><Button variant="ghost" disabled={!cards.length}>Quiz</Button></Link>
           <Link to={`/decks/${id}/check`}><Button variant="ghost" disabled={!cards.some((c) => c.type === 'mcq')}>Check answers</Button></Link>
           <Button variant="ghost" onClick={() => setEditing({ card: null })}>Add card</Button>
+          <Button variant="ghost" onClick={() => setTutorOpen(true)} disabled={!cards.length}>Ask tutor</Button>
         </div>
       </header>
 
@@ -138,6 +141,8 @@ export function DeckPage() {
           {deleteButton}
         </div>
       )}
+
+      {tutorOpen && <TutorPanel deckId={deck.id} deckTitle={deck.title} onClose={() => setTutorOpen(false)} />}
 
       <div className="mt-10 border-t border-line pt-4">
         <Button variant="danger" onClick={async () => { if (confirm(`Delete "${deck.title}" and all its cards? This can't be undone.`)) { await deleteDeck(id); nav('/decks'); } }}>

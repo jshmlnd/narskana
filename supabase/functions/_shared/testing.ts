@@ -5,6 +5,7 @@ export function fakeDeps(opts: { userId?: string | null } = {}) {
   const db = {
     getPlan: vi.fn().mockResolvedValue('free'),
     consumeUsage: vi.fn().mockResolvedValue(1),
+    refundUsage: vi.fn().mockResolvedValue(undefined),
     createDraftDeck: vi.fn().mockResolvedValue('deck1'),
     createGeneration: vi.fn().mockResolvedValue('gen1'),
     getGeneration: vi.fn().mockResolvedValue({ user_id: 'user1', deck_id: 'deck1' }),

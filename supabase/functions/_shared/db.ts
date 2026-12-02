@@ -27,6 +27,9 @@ const db: Db = {
   async consumeUsage(userId, kind, day, limit, amount) {
     return must(await service.rpc('consume_usage', { p_user: userId, p_kind: kind, p_day: day, p_limit: limit, p_amount: amount })) as number;
   },
+  async refundUsage(userId, kind, day, amount) {
+    maybe(await service.rpc('refund_usage', { p_user: userId, p_kind: kind, p_day: day, p_amount: amount }));
+  },
   async createDraftDeck(userId, filename, title) {
     const d = must(await service.from('decks').insert({ owner_id: userId, title, source: 'upload', source_filename: filename, draft: true }).select('id').single());
     return d.id;

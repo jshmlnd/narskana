@@ -24,6 +24,7 @@ export type StaleCard = { id: string; stem: string; choices: string[]; correct_i
 export interface Db {
   getPlan(userId: string): Promise<Plan>;
   consumeUsage(userId: string, kind: UsageKind, day: string, limit: number | null, amount: number): Promise<number>;
+  refundUsage(userId: string, kind: UsageKind, day: string, amount: number): Promise<void>;
   createDraftDeck(userId: string, filename: string, title: string): Promise<string>;
   createGeneration(userId: string, deckId: string): Promise<string>;
   getGeneration(id: string): Promise<{ user_id: string; deck_id: string } | null>;

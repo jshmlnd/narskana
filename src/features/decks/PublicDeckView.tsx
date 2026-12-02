@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { UnverifiedBadge } from '../../components/UnverifiedBadge';
 import { ReportDialog } from './ReportDialog';
 import { DeckLike } from './DeckLike';
+import { TutorPanel } from '../tutor/TutorPanel';
 
 type Props = {
   deck: DeckRow;
@@ -20,6 +21,7 @@ export function PublicDeckView({ deck, owner, counts, cards }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [tutorOpen, setTutorOpen] = useState(false);
 
   async function doImport() {
     setBusy(true);
@@ -48,6 +50,7 @@ export function PublicDeckView({ deck, owner, counts, cards }: Props) {
           <Link to={`/decks/${deck.id}/flashcards`}><Button disabled={!cards.length}>Flashcards</Button></Link>
           <Link to={`/decks/${deck.id}/quiz`}><Button variant="ghost" disabled={!cards.length}>Quiz</Button></Link>
           <Button variant="ghost" onClick={doImport} disabled={busy}>{busy ? 'Importing…' : 'Import'}</Button>
+          <Button variant="ghost" onClick={() => setTutorOpen(true)} disabled={!cards.length}>Ask tutor</Button>
           <Button variant="ghost" onClick={() => setReporting(true)}>Report</Button>
         </div>
         {error && <p className="mt-2 text-sm text-red-400" role="alert">{error}</p>}
@@ -66,6 +69,7 @@ export function PublicDeckView({ deck, owner, counts, cards }: Props) {
         ))}
       </ul>
 
+      {tutorOpen && <TutorPanel deckId={deck.id} deckTitle={deck.title} onClose={() => setTutorOpen(false)} />}
       {reporting && <ReportDialog deckId={deck.id} onClose={() => setReporting(false)} />}
     </div>
   );

@@ -27,7 +27,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (cardId && !current) return json(404, { error: 'not_found' });
 
   const limit = LIMITS[await deps.db.getPlan(userId)].tutor;
-  if ((await deps.db.consumeUsage(userId, 'tutor', manilaDay(deps.now()), limit, 1)) < 1) {
+  const day = manilaDay(deps.now());
+  if ((await deps.db.consumeUsage(userId, 'tutor', day, limit, 1)) < 1) {
     return json(429, { error: 'daily_limit', limit });
   }
 
@@ -44,11 +45,15 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     })) as { reply?: unknown } | null;
     reply = raw?.reply;
   } catch (e) {
+    await deps.db.refundUsage(userId, 'tutor', day, 1); // no answer, so it doesn't count against her 10
     if (e instanceof GroqRateLimitError) return json(429, { error: 'rate_limited', retryAfterMs: e.retryAfterMs });
     if (e instanceof SyntaxError) return json(502, { error: 'bad_ai_output' });
     throw e;
   }
-  if (typeof reply !== 'string' || !reply.trim()) return json(502, { error: 'bad_ai_output' });
+  if (typeof reply !== 'string' || !reply.trim()) {
+    await deps.db.refundUsage(userId, 'tutor', day, 1);
+    return json(502, { error: 'bad_ai_output' });
+  }
 
   await deps.db.saveTutorMessages(userId, deckId, cardId, message, reply.trim());
   return json(200, { reply: reply.trim() });
