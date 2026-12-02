@@ -8,6 +8,7 @@ import { DeckPage } from '../features/decks/DeckPage';
 import { UploadPage } from '../features/generate/UploadPage';
 import { HomePage } from '../features/study/HomePage';
 import { FlashcardsPage } from '../features/study/FlashcardsPage';
+import { QuizPage } from '../features/study/QuizPage';
 
 export function AppRoutes() {
   return (
@@ -20,6 +21,7 @@ export function AppRoutes() {
         <Route path="/decks/:id" element={<DeckPage />} />
         <Route path="/upload" element={<UploadPage />} />
         <Route path="/decks/:id/flashcards" element={<FlashcardsPage />} />
+        <Route path="/decks/:id/quiz" element={<QuizPage />} />
       </Route>
     </Routes>
   );
