@@ -18,6 +18,8 @@ async function states(userId: string, cardIds: string[]): Promise<StateRow[]> {
 /** Online: fresh cards + states, also saved for offline. Offline: the saved copy, or a clear error if there is none. */
 async function deckStudyData(userId: string, deckId: string): Promise<Pick<DeckSnapshot, 'cards' | 'states'>> {
   try {
+    // Upload reviews made offline first, or the server's older schedule would show them as due again.
+    await syncPendingReviews().catch(() => {});
     const { data: cards, error } = await supabase.from('cards').select('*').eq('deck_id', deckId).order('position');
     if (error) throw error;
     const st = await states(userId, cards.map((c) => c.id));
@@ -75,7 +77,7 @@ export async function recordReview(cardId: string, rating: Rating, source: 'flas
     if (!isNetworkError(e)) throw e;
     // Offline: schedule locally so the session continues, and upload later in order.
     next = schedule(snap?.states[cardId]?.state ?? null, rating, now);
-    await enqueue({ userId, cardId, deckId: snap?.deckId ?? '', rating, source, at: now.toISOString() });
+    await enqueue({ id: clientId, userId, cardId, deckId: snap?.deckId ?? '', rating, source, at: now.toISOString() });
   }
   if (snap && next) {
     snap.states[cardId] = { state: next.state, due: next.due.toISOString() };
@@ -91,7 +93,12 @@ export function syncPendingReviews(): Promise<number> {
     const userId = await currentUserId().catch(() => null);
     if (!userId) return 0;
     const { sent } = await flush(userId, async (r) => {
-      await writeReview(userId, r.cardId, r.rating, r.source, new Date(r.at), r.id);
+      try {
+        await writeReview(userId, r.cardId, r.rating, r.source, new Date(r.at), r.id);
+      } catch (e) {
+        if (isNetworkError(e)) throw e; // keep it for the next sync
+        // The server refused it for good (e.g. the card was deleted meanwhile): drop it so later reviews still upload.
+      }
     });
     return sent;
   })().finally(() => { syncing = null; });

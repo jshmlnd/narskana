@@ -58,22 +58,36 @@ Rules:
 
 Reply with ONLY a JSON object: {"reply": "..."}`;
 
-function describeCard(c: TutorCard): string {
+/** Keeps the request well under Groq's per-request limit, leaving room for history and the reply. */
+export const MAX_CONTEXT_CHARS = 8000;
+const MAX_FIELD_CHARS = 1500;
+const cut = (s: string | null | undefined) => (s && s.length > MAX_FIELD_CHARS ? `${s.slice(0, MAX_FIELD_CHARS)}…` : s ?? '');
+
+function describeCard(c: TutorCard, showSituation: boolean): string {
   const tag = c.answer_status === 'suggested' ? ' [UNVERIFIED]' : '';
-  if (c.type === 'basic') return `Q: ${c.front}\nA: ${c.back}${tag}`;
-  const choices = (c.choices ?? []).map((ch, i) => `${LETTERS[i]}. ${ch}`).join('\n');
-  const answer = c.correct_index != null ? `${LETTERS[c.correct_index]}. ${c.choices?.[c.correct_index] ?? ''}` : '?';
-  return [c.situation ? `Situation: ${c.situation}` : null, `Q: ${c.stem}`, choices, `Answer: ${answer}${tag}`, c.rationale ? `Explanation: ${c.rationale}` : null]
+  if (c.type === 'basic') return `Q: ${cut(c.front)}\nA: ${cut(c.back)}${tag}`;
+  const choices = (c.choices ?? []).map((ch, i) => `${LETTERS[i]}. ${cut(ch)}`).join('\n');
+  const answer = c.correct_index != null ? `${LETTERS[c.correct_index]}. ${cut(c.choices?.[c.correct_index])}` : '?';
+  return [showSituation && c.situation ? `Situation: ${cut(c.situation)}` : null, `Q: ${cut(c.stem)}`, choices, `Answer: ${answer}${tag}`, c.rationale ? `Explanation: ${cut(c.rationale)}` : null]
     .filter(Boolean)
     .join('\n');
 }
 
 export function buildTutorContext(deckTitle: string, current: TutorCard | null, related: TutorCard[]): string {
-  return [
-    `DECK: ${deckTitle}`,
-    current ? `CARD THE STUDENT IS ASKING ABOUT:\n${describeCard(current)}` : null,
-    related.length ? `OTHER RELATED CARDS IN THIS DECK:\n${related.map(describeCard).join('\n\n')}` : null,
-  ]
-    .filter(Boolean)
-    .join('\n\n');
+  const seen = new Set<string>();
+  const describe = (c: TutorCard) => {
+    const first = !!c.situation && !seen.has(c.situation); // a shared situation is printed once
+    if (c.situation) seen.add(c.situation);
+    return describeCard(c, first);
+  };
+  let ctx = `DECK: ${cut(deckTitle)}`;
+  if (current) ctx += `\n\nCARD THE STUDENT IS ASKING ABOUT:\n${describe(current)}`;
+  let header = '\n\nOTHER RELATED CARDS IN THIS DECK:';
+  for (const c of related) {
+    const piece = `${header}\n${describe(c)}`;
+    if (ctx.length + piece.length > MAX_CONTEXT_CHARS) break; // least related cards are dropped first
+    ctx += piece;
+    header = '\n';
+  }
+  return ctx.slice(0, MAX_CONTEXT_CHARS);
 }

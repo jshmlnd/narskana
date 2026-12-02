@@ -18,9 +18,10 @@ export async function pending(userId: string): Promise<QueuedReview[]> {
   return ((await get<QueuedReview[]>(key(userId))) ?? []).sort(byTime);
 }
 
-export async function enqueue(r: Omit<QueuedReview, 'id'>): Promise<void> {
+/** `id` should be the id the review was first sent with, so a half-finished online attempt is never stored twice. */
+export async function enqueue(r: Omit<QueuedReview, 'id'> & { id?: string }): Promise<void> {
   const all = await pending(r.userId);
-  await set(key(r.userId), [...all, { ...r, id: crypto.randomUUID() }]);
+  await set(key(r.userId), [...all, { ...r, id: r.id ?? crypto.randomUUID() }]);
 }
 
 /** Sends reviews oldest first; each leaves the queue only once sent. Stops at the first failure to keep order. */

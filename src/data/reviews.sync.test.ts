@@ -18,7 +18,8 @@ vi.mock('../lib/supabase', () => {
         select: () => chain({ data: [], error: null }),
         upsert: (row: Record<string, unknown> | Record<string, unknown>[]) => {
           if (table !== 'review_logs') return chain({ error: null });
-          const r = (Array.isArray(row) ? row[0] : row) as { client_id: string };
+          const r = (Array.isArray(row) ? row[0] : row) as { client_id: string; card_id: string };
+          if (r.card_id === 'deleted') return chain({ data: null, error: { code: '23503', message: 'violates foreign key constraint' } });
           const fresh = !logs.has(r.client_id);
           if (fresh) logs.set(r.client_id, r);
           return chain({ data: fresh ? [r] : [], error: null });
@@ -28,7 +29,8 @@ vi.mock('../lib/supabase', () => {
   };
 });
 
-import { syncPendingReviews } from './reviews';
+import { getStudyQueue, syncPendingReviews } from './reviews';
+import { pending } from '../lib/offline/queue';
 import { enqueue } from '../lib/offline/queue';
 
 beforeEach(async () => { await clear(); logs.clear(); });
@@ -39,4 +41,18 @@ it('two syncs at once send each offline review only once', async () => {
   }
   await Promise.all([syncPendingReviews(), syncPendingReviews()]);
   expect(logs.size).toBe(3);
+});
+
+it('a review the server rejects is dropped instead of blocking the rest', async () => {
+  await enqueue({ userId: 'u1', cardId: 'deleted', deckId: 'd1', rating: 3, source: 'flashcards', at: '2026-12-02T10:01:00Z' });
+  await enqueue({ userId: 'u1', cardId: 'c2', deckId: 'd1', rating: 3, source: 'flashcards', at: '2026-12-02T10:02:00Z' });
+  await syncPendingReviews();
+  expect([...logs.values()].map((l) => (l as { card_id: string }).card_id)).toEqual(['c2']);
+  expect(await pending('u1')).toEqual([]);
+});
+
+it('opening a deck online uploads queued reviews first, so they are not shown as due again', async () => {
+  await enqueue({ userId: 'u1', cardId: 'c1', deckId: 'd1', rating: 3, source: 'flashcards', at: '2026-12-02T10:01:00Z' });
+  await getStudyQueue('d1');
+  expect(logs.size).toBe(1);
 });

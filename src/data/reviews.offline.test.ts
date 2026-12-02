@@ -52,3 +52,10 @@ it('queues a review offline and keeps the session going', async () => {
 it('explains when a deck was never opened online', async () => {
   await expect(getStudyQueue('d2', now)).rejects.toMatchObject({ code: 'offline_no_snapshot' });
 });
+
+it('queues an offline review under the same id its first attempt used', async () => {
+  const spy = vi.spyOn(crypto, 'randomUUID').mockReturnValueOnce('11111111-1111-1111-1111-111111111111').mockReturnValue('22222222-2222-2222-2222-222222222222');
+  await recordReview('c3', 3, 'flashcards', now);
+  expect((await pending('u1'))[0].id).toBe('11111111-1111-1111-1111-111111111111');
+  spy.mockRestore();
+});
