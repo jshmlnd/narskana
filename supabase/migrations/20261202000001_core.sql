@@ -128,3 +128,36 @@ create policy cards_read on public.cards for select to authenticated using (publ
 create policy cards_insert on public.cards for insert to authenticated with check (public.owns_deck(deck_id));
 create policy cards_update on public.cards for update to authenticated using (public.owns_deck(deck_id)) with check (public.owns_deck(deck_id));
 create policy cards_delete on public.cards for delete to authenticated using (public.owns_deck(deck_id));
+
+-- Daily usage limits (Plan 1, Task 3). Only Edge Functions (service_role) may consume.
+create table public.usage_daily (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  day date not null,
+  generations int not null default 0,
+  tutor_messages int not null default 0,
+  rationale_rewrites int not null default 0,
+  primary key (user_id, day)
+);
+alter table public.usage_daily enable row level security;
+create policy usage_read_own on public.usage_daily for select to authenticated using (user_id = auth.uid());
+
+-- Returns how much of p_amount was granted (0..p_amount). p_limit null = unlimited.
+create function public.consume_usage(p_user uuid, p_kind text, p_day date, p_limit int, p_amount int default 1)
+returns int language plpgsql security definer set search_path = public as $$
+declare
+  v_col text := case p_kind when 'generation' then 'generations' when 'tutor' then 'tutor_messages'
+                            when 'rationale' then 'rationale_rewrites' end;
+  v_used int;
+  v_granted int;
+begin
+  if v_col is null then raise exception 'unknown usage kind %', p_kind; end if;
+  insert into public.usage_daily (user_id, day) values (p_user, p_day) on conflict do nothing;
+  execute format('select %I from public.usage_daily where user_id = $1 and day = $2 for update', v_col)
+    into v_used using p_user, p_day;
+  v_granted := case when p_limit is null then p_amount else least(p_amount, greatest(p_limit - v_used, 0)) end;
+  execute format('update public.usage_daily set %1$I = %1$I + $1 where user_id = $2 and day = $3', v_col)
+    using v_granted, p_user, p_day;
+  return v_granted;
+end $$;
+revoke execute on function public.consume_usage(uuid, text, date, int, int) from public, anon, authenticated;
+grant execute on function public.consume_usage(uuid, text, date, int, int) to service_role;
