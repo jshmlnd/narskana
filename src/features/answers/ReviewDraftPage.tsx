@@ -34,7 +34,7 @@ export function ReviewDraftPage() {
         </p>
       )}
       <AnswerReviewList cards={cards} situations={situations} mode="draft" onAnswerChanged={rewrite.markDirty} rewriteStatus={rewrite.status} onRetryRewrite={rewrite.flush} />
-      <div className="sticky bottom-4 mt-6">
+      <div className="sticky bottom-24 mt-6">
         <Button className="w-full" onClick={async () => { await finishDraft(id); await rewrite.flush(); nav(`/decks/${id}`); }}>
           Finish review
         </Button>

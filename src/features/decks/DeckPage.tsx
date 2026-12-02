@@ -130,7 +130,7 @@ export function DeckPage() {
         )}
       </div>
       {!wide && editing && (
-        <div className="fixed inset-0 z-20 overflow-y-auto bg-bg p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-bg p-4">
           {editor}
           {deleteButton}
         </div>

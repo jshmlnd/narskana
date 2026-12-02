@@ -53,7 +53,7 @@ export function VisibilityControl({ deck, onChange }: { deck: DeckRow; onChange(
       {error && <p className="mt-1 text-xs text-red-400" role="alert">{error}</p>}
 
       {confirming && (
-        <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal aria-label="Make deck public">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal aria-label="Make deck public">
           <div className="w-full max-w-md space-y-4 rounded-t-2xl border border-line bg-surface p-5 sm:rounded-2xl">
             <h2 className="text-lg font-semibold">Make this deck public?</h2>
             <p className="text-sm text-zinc-300">{COPYRIGHT_WARNING}</p>

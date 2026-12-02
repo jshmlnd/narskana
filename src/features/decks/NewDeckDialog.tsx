@@ -10,7 +10,7 @@ export function NewDeckDialog({ onCreated, onClose }: { onCreated(d: DeckRow): v
   const [subject, setSubject] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal aria-label="New deck">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal aria-label="New deck">
       <form
         className="w-full max-w-md space-y-3 rounded-t-2xl border border-line bg-surface p-5 sm:rounded-2xl"
         onSubmit={async (e) => {

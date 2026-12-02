@@ -27,7 +27,7 @@ export function ReportsPanel() {
         {reports.map((r) => (
           <li key={r.id} className={`rounded-2xl border p-4 ${r.status === 'open' ? 'border-amber-400/40 bg-surface' : 'border-line bg-bg'}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <Link to={`/decks/${r.deck_id}`} className="font-semibold text-accent">{r.deck_title}</Link>
+              <Link to={`/decks/${r.deck_id}`} className="inline-flex min-h-tap items-center font-semibold text-accent">{r.deck_title}</Link>
               <span className="text-xs uppercase tracking-wide text-muted">{r.status}{r.deck_unlisted && ' · unlisted'}</span>
             </div>
             <p className="mt-1 text-sm text-muted">

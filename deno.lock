@@ -18,6 +18,8 @@
   "workspace": {
     "packageJson": {
       "dependencies": [
+        "npm:@hugeicons/core-free-icons@^4.4.0",
+        "npm:@hugeicons/react@^1.1.10",
         "npm:@supabase/supabase-js@^2.120.0",
         "npm:@testing-library/jest-dom@8",
         "npm:@testing-library/react@^16.3.3",

@@ -25,7 +25,7 @@ export function AppShell() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
-          <Link to="/" className="text-xl font-extrabold tracking-tight">
+          <Link to="/" className="inline-flex min-h-tap items-center text-xl font-extrabold tracking-tight">
             Nars<span className="text-accent">KaNa</span>
           </Link>
           {me && <Link to={`/u/${me.username}`} className="ml-auto inline-flex min-h-tap items-center text-sm text-muted hover:text-zinc-100">@{me.username}</Link>}
