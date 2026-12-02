@@ -12,6 +12,7 @@ import { useMe } from '../../app/useMe';
 import { VisibilityControl } from './VisibilityControl';
 import { ShareButton } from './ShareButton';
 import { PublicDeckView } from './PublicDeckView';
+import { DeckLike } from './DeckLike';
 
 type Editing = { card: CardRow | null } | null; // card null = new card
 
@@ -88,6 +89,7 @@ export function DeckPage() {
         <div className="mt-3 flex flex-wrap items-start gap-3">
           <VisibilityControl deck={deck} onChange={setDeck} />
           {deck.visibility === 'public' && <ShareButton deckId={deck.id} title={deck.title} />}
+          {deck.visibility === 'public' && <DeckLike deckId={deck.id} isOwner />}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to={`/decks/${id}/flashcards`}><Button disabled={!cards.length}>Flashcards</Button></Link>

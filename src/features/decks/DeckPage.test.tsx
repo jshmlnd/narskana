@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
+vi.mock('../../data/likes', () => ({ getLikes: vi.fn().mockResolvedValue({ count: 0, liked: false }), setLiked: vi.fn() }));
 vi.mock('../../data/decks', () => ({ getDeckView: vi.fn().mockResolvedValue(null) }));
 vi.mock('../../data/cards', () => ({ listCards: vi.fn().mockResolvedValue({ cards: [], situations: {} }) }));
 vi.mock('../../app/useMe', () => ({ useMe: () => ({ id: 'me', username: 'me', role: 'user' }) }));

@@ -1,67 +1,57 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Compass01Icon, Home01Icon, LibraryIcon, Shield01Icon, Upload01Icon, UserCircleIcon } from '@hugeicons/core-free-icons';
+import Dock from '../components/reactbits/Dock';
 import { useMe } from './useMe';
 
-const desktopLink = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-tap items-center rounded-lg px-3 text-sm font-medium ${isActive ? 'text-accent' : 'text-muted hover:text-zinc-100'}`;
-const mobileLink = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-tap items-center rounded-lg px-3 ${isActive ? 'bg-accent-soft text-accent' : 'text-zinc-200 hover:bg-raised'}`;
+const isActive = (pathname: string, to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
 
-/** Website layout: a top header with the logo and links; on small screens the links fold into a Menu. */
+/** Website layout: a slim header with the logo, and a React Bits Dock as the bottom navigation. */
 export function AppShell() {
   const me = useMe();
+  const nav = useNavigate();
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
 
   const links = [
-    { to: '/', label: 'Home' },
-    { to: '/decks', label: 'Library' },
-    { to: '/explore', label: 'Explore' },
-    { to: '/upload', label: 'Upload' },
-    ...(me?.role === 'admin' ? [{ to: '/admin', label: 'Admin' }] : []),
+    { to: '/', label: 'Home', icon: Home01Icon },
+    { to: '/decks', label: 'Library', icon: LibraryIcon },
+    { to: '/explore', label: 'Explore', icon: Compass01Icon },
+    { to: '/upload', label: 'Upload', icon: Upload01Icon },
+    ...(me ? [{ to: `/u/${me.username}`, label: 'My profile', icon: UserCircleIcon }] : []),
+    ...(me?.role === 'admin' ? [{ to: '/admin', label: 'Admin', icon: Shield01Icon }] : []),
   ];
-  const profile = me ? { to: `/u/${me.username}`, label: 'My profile' } : null;
 
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+        <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
           <Link to="/" className="text-xl font-extrabold tracking-tight">
             Nars<span className="text-accent">KaNa</span>
           </Link>
-          <nav aria-label="Main" className="ml-4 hidden flex-1 items-center gap-1 md:flex">
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.to === '/'} className={desktopLink}>{l.label}</NavLink>
-            ))}
-          </nav>
-          {profile && (
-            <NavLink to={profile.to} className={`${desktopLink({ isActive: false })} ml-auto hidden md:inline-flex`}>
-              @{me!.username}
-            </NavLink>
-          )}
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpen((o) => !o)}
-            className="ml-auto inline-flex min-h-tap min-w-tap items-center justify-center rounded-lg text-zinc-200 md:hidden"
-          >
-            <span className="sr-only">Menu</span>
-            <span aria-hidden className="text-2xl leading-none">{open ? '×' : '≡'}</span>
-          </button>
+          {me && <Link to={`/u/${me.username}`} className="ml-auto inline-flex min-h-tap items-center text-sm text-muted hover:text-zinc-100">@{me.username}</Link>}
         </div>
-        {open && (
-          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-line px-4 py-2 md:hidden">
-            {[...links, ...(profile ? [profile] : [])].map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.to === '/'} className={mobileLink}>{l.label}</NavLink>
-            ))}
-          </nav>
-        )}
       </header>
-      <main className="mx-auto max-w-6xl px-4 pb-12 pt-6 lg:pt-8">
+      {/* Bottom padding keeps page content clear of the Dock. */}
+      <main className="mx-auto max-w-6xl px-4 pb-32 pt-6 lg:pt-8">
         <Outlet />
       </main>
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="pointer-events-auto relative h-[72px] w-full max-w-md">
+          <Dock
+            theme="dark"
+            accentColor="#ec4899"
+            baseItemSize={48}
+            magnification={64}
+            showIndicators
+            items={links.map((l) => ({
+              label: l.label,
+              active: isActive(pathname, l.to),
+              icon: <HugeiconsIcon icon={l.icon} size={24} color={isActive(pathname, l.to) ? '#ec4899' : '#e4e4e7'} />,
+              onClick: () => nav(l.to),
+            }))}
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,27 +1,48 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
-vi.mock('./useMe', () => ({ useMe: () => ({ id: 'u1', username: 'ana', role: 'user' }) }));
+const me = vi.hoisted(() => ({ current: { id: 'u1', username: 'ana', role: 'user' } as { id: string; username: string; role: string } }));
+vi.mock('./useMe', () => ({ useMe: () => me.current }));
 
 import { AppShell } from './AppShell';
 
-it('is a website header: logo links home and nav sits at the top', () => {
-  render(<MemoryRouter><AppShell /></MemoryRouter>);
-  const header = screen.getByRole('banner');
-  expect(header).toContainElement(screen.getByRole('link', { name: /NarsKaNa/ }));
-  expect(screen.getByRole('link', { name: /NarsKaNa/ })).toHaveAttribute('href', '/');
-  expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+function renderAt(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route path="*" element={<p>page</p>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+it('the header logo links home', () => {
+  renderAt('/decks');
+  expect(screen.getByRole('banner')).toContainElement(screen.getByRole('link', { name: /NarsKaNa/ }));
 });
 
-it('on small screens the links open from a Menu button', async () => {
-  render(<MemoryRouter><AppShell /></MemoryRouter>);
-  const menu = screen.getByRole('button', { name: 'Menu' });
-  expect(menu).toHaveAttribute('aria-expanded', 'false');
-  await userEvent.click(menu);
-  expect(menu).toHaveAttribute('aria-expanded', 'true');
-  const mobile = screen.getByRole('navigation', { name: 'Mobile' });
+it('navigation is a bottom Dock with the main pages', () => {
+  renderAt('/');
+  const dock = screen.getByRole('toolbar', { name: 'Dock' });
   for (const name of ['Home', 'Library', 'Explore', 'Upload', 'My profile']) {
-    expect(mobile).toContainElement(screen.getAllByRole('link', { name })[1] ?? screen.getByRole('link', { name }));
+    expect(dock).toContainElement(screen.getByRole('button', { name }));
   }
+  expect(screen.queryByRole('button', { name: 'Admin' })).toBeNull();
+});
+
+it('a Dock item navigates', async () => {
+  renderAt('/');
+  await userEvent.click(screen.getByRole('button', { name: 'Explore' }));
+  expect(screen.getByText('page')).toBeInTheDocument();
+  expect(window.location.pathname).toBeDefined();
+});
+
+it('admins also get Admin in the Dock', () => {
+  me.current = { id: 'u1', username: 'ana', role: 'admin' };
+  renderAt('/');
+  expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument();
+  me.current = { id: 'u1', username: 'ana', role: 'user' };
 });

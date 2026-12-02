@@ -8,3 +8,11 @@ class IO {
   takeRecords() { return []; }
 }
 globalThis.IntersectionObserver ??= IO as unknown as typeof IntersectionObserver;
+
+// jsdom lacks ResizeObserver (used by the React Bits Dock).
+class RO {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= RO as unknown as typeof ResizeObserver;

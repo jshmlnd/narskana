@@ -5,6 +5,7 @@ import type { CardCounts, CardRow, DeckRow, OwnerSummary, SituationRow } from '.
 import { Button } from '../../components/Button';
 import { UnverifiedBadge } from '../../components/UnverifiedBadge';
 import { ReportDialog } from './ReportDialog';
+import { DeckLike } from './DeckLike';
 
 type Props = {
   deck: DeckRow;
@@ -35,7 +36,10 @@ export function PublicDeckView({ deck, owner, counts, cards }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <header className="mb-4">
-        <h1 className="text-2xl font-bold">{deck.title}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-2xl font-bold">{deck.title}</h1>
+          <DeckLike deckId={deck.id} isOwner={false} />
+        </div>
         <p className="text-muted">
           by <Link to={`/u/${owner.username}`} className="text-accent">@{owner.username}</Link>
           {' · '}{counts.card_count} cards · <span>{counts.confirmed_count}/{counts.card_count} confirmed</span>

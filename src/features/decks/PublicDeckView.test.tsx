@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { CardRow, DeckRow } from '../../data/types';
 
 const decks = vi.hoisted(() => ({ importDeck: vi.fn() }));
+vi.mock('../../data/likes', () => ({ getLikes: vi.fn().mockResolvedValue({ count: 0, liked: false }), setLiked: vi.fn() }));
 vi.mock('../../data/decks', () => decks);
 vi.mock('../../data/reports', () => ({ reportDeck: vi.fn() }));
 

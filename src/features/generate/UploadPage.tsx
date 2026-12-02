@@ -5,6 +5,7 @@ import { callFunction } from '../../data/api';
 import { getRemaining } from '../../data/usage';
 import { chunkText, type Chunk } from '../../lib/chunkText';
 import { extractDocument, FileTooLargeError, UnsupportedFileError } from '../../lib/extract';
+import { GenerationTrace } from './GenerationTrace';
 import { DailyLimitError, EmptyDocumentError, retryChunks, runGeneration, TooManyChunksError, type GenDeps, type GenResult } from './runGeneration';
 
 const deps: GenDeps = {
@@ -17,7 +18,7 @@ type Stage =
   | { kind: 'pick' }
   | { kind: 'reading'; page: number; total: number; ocr: boolean }
   | { kind: 'ready'; file: File; pages: string[]; from: number; to: number }
-  | { kind: 'generating'; done: number; total: number }
+  | { kind: 'generating'; done: number; total: number; chunks: Chunk[] }
   | { kind: 'partial'; result: GenResult; chunks: Chunk[] };
 
 const field = 'w-20 min-h-tap rounded-xl border border-line bg-bg px-3 text-center focus:border-accent focus:outline-none';
@@ -57,8 +58,8 @@ export function UploadPage() {
     setError(null);
     const chunks = chunkText(s.pages, 6000, { from: s.from, to: s.to });
     try {
-      setStage({ kind: 'generating', done: 0, total: chunks.length });
-      const result = await runGeneration(s.file.name, chunks, deps, (done, total) => setStage({ kind: 'generating', done, total }));
+      setStage({ kind: 'generating', done: 0, total: chunks.length, chunks });
+      const result = await runGeneration(s.file.name, chunks, deps, (done, total) => setStage({ kind: 'generating', done, total, chunks }));
       finish(result, chunks);
     } catch (e) {
       setStage(s);
@@ -73,8 +74,9 @@ export function UploadPage() {
 
   async function retry(s: Extract<Stage, { kind: 'partial' }>) {
     const { generationId, deckId, failed } = s.result;
-    setStage({ kind: 'generating', done: 0, total: failed.length });
-    const again = await retryChunks(generationId, deckId, s.chunks, failed, deps, (done, total) => setStage({ kind: 'generating', done, total }));
+    const retrying = failed.map((i) => s.chunks[i]);
+    setStage({ kind: 'generating', done: 0, total: failed.length, chunks: retrying });
+    const again = await retryChunks(generationId, deckId, s.chunks, failed, deps, (done, total) => setStage({ kind: 'generating', done, total, chunks: retrying }));
     finish({ ...again, inserted: s.result.inserted + again.inserted, dropped: s.result.dropped + again.dropped, skipped: s.result.skipped + again.skipped }, s.chunks);
   }
 
@@ -117,9 +119,7 @@ export function UploadPage() {
         </div>
       )}
 
-      {stage.kind === 'generating' && (
-        <Progress label={`AI is reading part ${Math.min(stage.done + 1, stage.total)} of ${stage.total}… this can take a few minutes.`} value={stage.done / stage.total} />
-      )}
+      {stage.kind === 'generating' && <GenerationTrace chunks={stage.chunks} done={stage.done} />}
 
       {stage.kind === 'partial' && (
         <div className="space-y-3 rounded-2xl border border-amber-400/40 bg-amber-400/5 p-5">
