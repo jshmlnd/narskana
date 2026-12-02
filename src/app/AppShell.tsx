@@ -2,7 +2,10 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Compass01Icon, Home01Icon, LibraryIcon, Shield01Icon, Upload01Icon, UserCircleIcon } from '@hugeicons/core-free-icons';
 import Dock from '../components/reactbits/Dock';
+import { useEffect } from 'react';
 import { useMe } from './useMe';
+import { useOnline } from './useOnline';
+import { syncPendingReviews } from '../data/reviews';
 
 const isActive = (pathname: string, to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
 
@@ -11,6 +14,9 @@ export function AppShell() {
   const me = useMe();
   const nav = useNavigate();
   const { pathname } = useLocation();
+  const online = useOnline();
+  // Upload reviews made offline when the site opens and whenever the connection returns.
+  useEffect(() => { if (online) syncPendingReviews().catch(() => {}); }, [online]);
 
   const links = [
     { to: '/', label: 'Home', icon: Home01Icon },

@@ -1,16 +1,29 @@
 import { supabase } from '../lib/supabase';
 import { applyAnswer } from '../lib/answers';
 import { resetReview } from './reviews';
+import { currentUserId, isNetworkError } from './session';
+import { ApiError } from './api';
+import { loadSnapshot, updateSnapshot } from '../lib/offline/store';
 import type { CardDraft, CardRow, SituationRow } from './types';
 
 export async function listCards(deckId: string): Promise<{ cards: CardRow[]; situations: Record<string, SituationRow> }> {
-  const [cards, situations] = await Promise.all([
-    supabase.from('cards').select('*').eq('deck_id', deckId).order('position'),
-    supabase.from('situations').select('id, deck_id, text').eq('deck_id', deckId),
-  ]);
-  if (cards.error) throw cards.error;
-  if (situations.error) throw situations.error;
-  return { cards: cards.data, situations: Object.fromEntries(situations.data.map((s) => [s.id, s])) };
+  const userId = await currentUserId();
+  try {
+    const [cards, situations] = await Promise.all([
+      supabase.from('cards').select('*').eq('deck_id', deckId).order('position'),
+      supabase.from('situations').select('id, deck_id, text').eq('deck_id', deckId),
+    ]);
+    if (cards.error) throw cards.error;
+    if (situations.error) throw situations.error;
+    const fresh = { cards: cards.data as CardRow[], situations: Object.fromEntries(situations.data.map((s) => [s.id, s])) };
+    await updateSnapshot(userId, deckId, fresh).catch(() => {}); // offline copy is best-effort
+    return fresh;
+  } catch (e) {
+    if (!isNetworkError(e)) throw e;
+    const saved = await loadSnapshot(userId, deckId);
+    if (!saved) throw new ApiError(0, 'offline_no_snapshot');
+    return { cards: saved.cards, situations: saved.situations };
+  }
 }
 
 export async function createCard(draft: Omit<CardDraft, 'position' | 'answer_status' | 'rationale_stale'>): Promise<CardRow> {

@@ -1,0 +1,11 @@
+begin;
+select plan(1);
+insert into public.invite_codes (code, max_uses) values ('ID', 10);
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-000000000701', 'id@t.dev', '{"invite_code":"ID","username":"idem_u"}');
+insert into public.decks (id, owner_id, title, source) values ('b0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000701', 'D', 'manual');
+insert into public.cards (id, deck_id, position, type, front, back, answer_status) values ('b1000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 1, 'basic', 'f', 'b', 'confirmed');
+insert into public.review_logs (user_id, card_id, rating, source, client_id) values ('00000000-0000-0000-0000-000000000701', 'b1000000-0000-0000-0000-000000000001', 3, 'flashcards', 'c0000000-0000-0000-0000-000000000001');
+insert into public.review_logs (user_id, card_id, rating, source, client_id) values ('00000000-0000-0000-0000-000000000701', 'b1000000-0000-0000-0000-000000000001', 3, 'flashcards', 'c0000000-0000-0000-0000-000000000001') on conflict (client_id) do nothing;
+select is((select count(*)::int from public.review_logs where client_id = 'c0000000-0000-0000-0000-000000000001'), 1, 'a queued review is stored once');
+select * from finish();
+rollback;

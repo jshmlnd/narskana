@@ -11,6 +11,7 @@ import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 import CountUp from '../../components/reactbits/CountUp';
 import { useReducedMotion } from '../../app/useReducedMotion';
+import { OfflineDeckNotice } from '../../components/OfflineDeckNotice';
 
 type Loaded = { cards: CardRow[]; situations: Record<string, SituationRow>; dueIds: Set<string>; lastRatings: Record<string, Rating> };
 type Answer = { card: CardRow; correct: boolean; picked: number | null };
@@ -25,12 +26,13 @@ export function QuizPage() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [revealed, setRevealed] = useState(false); // basic cards
   const [done, setDone] = useState(false);
+  const [noOfflineCopy, setNoOfflineCopy] = useState(false);
   const still = useReducedMotion();
 
   useEffect(() => {
-    Promise.all([listCards(id), dueCardIds(id), lastRatings(id)]).then(([c, dueIds, ratings]) =>
-      setData({ cards: c.cards, situations: c.situations, dueIds, lastRatings: ratings }),
-    );
+    Promise.all([listCards(id), dueCardIds(id), lastRatings(id)])
+      .then(([c, dueIds, ratings]) => setData({ cards: c.cards, situations: c.situations, dueIds, lastRatings: ratings }))
+      .catch((e) => { if (e?.code === 'offline_no_snapshot') setNoOfflineCopy(true); else throw e; });
   }, [id]);
 
   useEffect(() => {
@@ -45,6 +47,7 @@ export function QuizPage() {
     setDone(false);
   }
 
+  if (noOfflineCopy) return <OfflineDeckNotice deckId={id} />;
   if (!data || !questions) return <Spinner />;
 
   const card = questions[index];

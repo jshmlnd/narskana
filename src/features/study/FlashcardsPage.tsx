@@ -9,6 +9,7 @@ import { Spinner } from '../../components/Spinner';
 import { SessionComplete } from './SessionComplete';
 import { TutorPanel } from '../tutor/TutorPanel';
 import { getDeck } from '../../data/decks';
+import { OfflineDeckNotice } from '../../components/OfflineDeckNotice';
 
 const RATINGS: { rating: Rating; label: string; cls: string }[] = [
   { rating: 1, label: 'Again', cls: 'bg-red-500/15 text-red-300' },
@@ -26,12 +27,15 @@ export function FlashcardsPage() {
   const [reviewed, setReviewed] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [tutorOpen, setTutorOpen] = useState(false);
+  const [noOfflineCopy, setNoOfflineCopy] = useState(false);
   const [deckTitle, setDeckTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
   const swipeStart = useRef<number | null>(null);
 
   useEffect(() => {
-    Promise.all([getStudyQueue(id), listCards(id)]).then(([q, c]) => { setQueue(q); setSituations(c.situations); });
+    Promise.all([getStudyQueue(id), listCards(id)])
+      .then(([q, c]) => { setQueue(q); setSituations(c.situations); })
+      .catch((e) => { if (e?.code === 'offline_no_snapshot') setNoOfflineCopy(true); else throw e; });
     getDeck(id).then((d) => setDeckTitle(d?.title ?? '')).catch(() => {});
   }, [id]);
 
@@ -60,6 +64,7 @@ export function FlashcardsPage() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  if (noOfflineCopy) return <OfflineDeckNotice deckId={id} />;
   if (!queue) return <Spinner />;
   if (!queue.length) {
     return (
