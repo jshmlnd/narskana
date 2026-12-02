@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
+import ShinyText from '../../components/reactbits/ShinyText';
+import { useReducedMotion } from '../../app/useReducedMotion';
 
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
+  const still = useReducedMotion();
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
           <p className="text-4xl font-extrabold tracking-tight">
-            Nars<span className="text-accent">KaNa</span>
+            Nars<ShinyText text="KaNa" color="#ec4899" shineColor="#fbcfe8" speed={3} disabled={still} />
           </p>
           <p className="mt-2 text-muted">Review smarter for the PNLE.</p>
         </div>

@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { applyAnswer } from '../lib/answers';
+import { resetReview } from './reviews';
 import type { CardDraft, CardRow, SituationRow } from './types';
 
 export async function listCards(deckId: string): Promise<{ cards: CardRow[]; situations: Record<string, SituationRow> }> {
@@ -38,6 +39,7 @@ export async function deleteCard(id: string) {
 export async function setAnswer(card: CardRow, newIndex: number): Promise<{ card: CardRow; answerChanged: boolean }> {
   const { patch, answerChanged } = applyAnswer(card, newIndex);
   const updated = await updateCard(card.id, patch);
+  if (answerChanged) await resetReview(card.id); // relearn the corrected answer
   return { card: updated, answerChanged };
 }
 

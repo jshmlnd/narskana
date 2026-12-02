@@ -13,11 +13,13 @@
     "@supabase/supabase-js": "^2.120.0",
     "jszip": "^3.10.2",
     "mammoth": "^1.13.0",
+    "motion": "^12.43.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6",
-    "tesseract.js": "^7.0.0"
+    "tesseract.js": "^7.0.0",
+    "ts-fsrs": "^6.0.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",

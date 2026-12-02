@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getStudyQueue, recordReview } from '../../data/reviews';
+import { listCards } from '../../data/cards';
+import type { CardRow, SituationRow } from '../../data/types';
+import type { Rating } from '../../lib/srs';
+import { McqView, AnswerNotes } from '../../components/McqView';
+import { Spinner } from '../../components/Spinner';
+import { SessionComplete } from './SessionComplete';
+
+const RATINGS: { rating: Rating; label: string; cls: string }[] = [
+  { rating: 1, label: 'Again', cls: 'bg-red-500/15 text-red-300' },
+  { rating: 2, label: 'Hard', cls: 'bg-amber-500/15 text-amber-300' },
+  { rating: 3, label: 'Good', cls: 'bg-accent-soft text-accent' },
+  { rating: 4, label: 'Easy', cls: 'bg-emerald-500/15 text-emerald-300' },
+];
+const SWIPE_PX = 80;
+
+export function FlashcardsPage() {
+  const { id } = useParams() as { id: string };
+  const [queue, setQueue] = useState<CardRow[] | null>(null);
+  const [situations, setSituations] = useState<Record<string, SituationRow>>({});
+  const [index, setIndex] = useState(0);
+  const [reviewed, setReviewed] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const swipeStart = useRef<number | null>(null);
+
+  useEffect(() => {
+    Promise.all([getStudyQueue(id), listCards(id)]).then(([q, c]) => { setQueue(q); setSituations(c.situations); });
+  }, [id]);
+
+  const card = queue?.[index];
+
+  async function rate(rating: Rating) {
+    if (!card) return;
+    setError(null);
+    try {
+      await recordReview(card.id, rating, 'flashcards');
+      if (rating === 1) setQueue((q) => [...q!, card]); // relearn before the session ends
+      setReviewed((n) => n + 1);
+      setFlipped(false);
+      setIndex((i) => i + 1);
+    } catch {
+      setError("Couldn't save that review. Check your connection and try again.");
+    }
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === ' ' && !flipped) { e.preventDefault(); setFlipped(true); }
+      else if (flipped && ['1', '2', '3', '4'].includes(e.key)) rate(Number(e.key) as Rating);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  if (!queue) return <Spinner />;
+  if (!queue.length) {
+    return (
+      <div className="py-16 text-center">
+        <p className="text-xl font-semibold">Nothing due right now</p>
+        <p className="mt-1 text-muted">You're all caught up on this deck.</p>
+        <Link to={`/decks/${id}`} className="mt-4 inline-block text-accent">Back to deck</Link>
+      </div>
+    );
+  }
+  if (!card) return <SessionComplete deckId={id} reviewed={reviewed} />;
+
+  const situation = card.situation_id ? situations[card.situation_id] ?? null : null;
+
+  return (
+    <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-2xl flex-col">
+      <div className="mb-3 flex items-center justify-between text-sm text-muted">
+        <Link to={`/decks/${id}`}>← Deck</Link>
+        <span>{index + 1} / {queue.length}</span>
+      </div>
+
+      <div
+        className="flex-1 touch-pan-y select-none rounded-2xl border border-line bg-surface p-5 sm:p-8"
+        onPointerDown={(e) => { if (flipped) swipeStart.current = e.clientX; }}
+        onPointerUp={(e) => {
+          if (swipeStart.current === null) return;
+          const dx = e.clientX - swipeStart.current;
+          swipeStart.current = null;
+          if (dx > SWIPE_PX) rate(3);
+          else if (dx < -SWIPE_PX) rate(1);
+        }}
+      >
+        {card.type === 'mcq' ? (
+          <McqView card={card} situation={situation} showAnswer={flipped} />
+        ) : (
+          <div>
+            <p className="text-lg font-medium">{card.front}</p>
+            {flipped && (
+              <>
+                <hr className="my-4 border-line" />
+                <p className="text-lg">{card.back}</p>
+                <AnswerNotes card={card} />
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {error && <p className="mt-3 text-sm text-red-400" role="alert">{error}</p>}
+
+      <div className="sticky bottom-20 mt-4 lg:bottom-4">
+        {flipped ? (
+          <div className="grid grid-cols-4 gap-2">
+            {RATINGS.map((r) => (
+              <button key={r.rating} onClick={() => rate(r.rating)} className={`min-h-[52px] rounded-xl font-semibold ${r.cls}`}>
+                {r.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button onClick={() => setFlipped(true)} className="min-h-[52px] w-full rounded-xl bg-accent font-semibold text-white">
+            Show answer
+          </button>
+        )}
+        {flipped && <p className="mt-2 text-center text-xs text-muted">Swipe right for Good, left for Again</p>}
+      </div>
+    </div>
+  );
+}

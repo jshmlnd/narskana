@@ -6,8 +6,8 @@ import { SignupPage } from '../features/auth/SignupPage';
 import { LibraryPage } from '../features/decks/LibraryPage';
 import { DeckPage } from '../features/decks/DeckPage';
 import { UploadPage } from '../features/generate/UploadPage';
-
-const Placeholder = ({ name }: { name: string }) => <h1 className="text-2xl font-bold">{name}</h1>;
+import { HomePage } from '../features/study/HomePage';
+import { FlashcardsPage } from '../features/study/FlashcardsPage';
 
 export function AppRoutes() {
   return (
@@ -15,10 +15,11 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
-        <Route path="/" element={<Placeholder name="Home" />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/decks" element={<LibraryPage />} />
         <Route path="/decks/:id" element={<DeckPage />} />
         <Route path="/upload" element={<UploadPage />} />
+        <Route path="/decks/:id/flashcards" element={<FlashcardsPage />} />
       </Route>
     </Routes>
   );
