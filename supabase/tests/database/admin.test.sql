@@ -31,12 +31,12 @@ select throws_ok($$insert into public.reports (deck_id, reason) values ('7000000
 
 -- admin M
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000103","role":"authenticated"}';
-select results_eq($$select deck_title, deck_owner, reporter, reason, status from public.admin_list_reports()$$,
+select results_eq($$select deck_title, deck_owner, reporter, reason, status from public.admin_list_reports() where deck_id = '70000000-0000-0000-0000-000000000001'$$,
   $$values ('Shared'::text, 'owner_o'::text, 'reporter_r'::text, 'copyright'::text, 'open'::text)$$, 'admin sees the report with names');
 select lives_ok($$insert into public.invite_codes (code, max_uses) values ('CLASS', 10)$$, 'admin creates a code');
 select lives_ok($$update public.invite_codes set disabled = true where code = 'CLASS'$$, 'admin disables a code');
-select lives_ok($$select public.admin_resolve_report((select id from public.admin_list_reports() limit 1), 'unlist')$$, 'admin unlists');
-select is((select status from public.admin_list_reports() limit 1), 'actioned', 'open reports on the deck are actioned');
+select lives_ok($$select public.admin_resolve_report((select id from public.admin_list_reports() where deck_id = '70000000-0000-0000-0000-000000000001' limit 1), 'unlist')$$, 'admin unlists');
+select is((select status from public.admin_list_reports() where deck_id = '70000000-0000-0000-0000-000000000001' limit 1), 'actioned', 'open reports on the deck are actioned');
 
 -- owner cannot republish until admin clears
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000101","role":"authenticated"}';
