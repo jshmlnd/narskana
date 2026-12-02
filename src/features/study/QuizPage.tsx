@@ -109,7 +109,7 @@ export function QuizPage() {
   if (!card) {
     return (
       <div className="mx-auto max-w-2xl">
-        <Link to={`/decks/${id}`} className="text-sm text-muted">← Deck</Link>
+        <Link to={`/decks/${id}`} className="inline-flex min-h-tap items-center pr-3 text-sm text-muted">← Deck</Link>
         <h1 className="mb-4 mt-1 text-2xl font-bold">Quiz</h1>
         {picker}
         <p className="py-10 text-center text-muted">No cards in this set.</p>
@@ -122,7 +122,7 @@ export function QuizPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-1 flex items-center justify-between text-sm text-muted">
-        <Link to={`/decks/${id}`}>← Deck</Link>
+        <Link to={`/decks/${id}`} className="inline-flex min-h-tap items-center pr-3">← Deck</Link>
         <span>{index + 1} / {questions.length}</span>
       </div>
       <h1 className="mb-4 text-2xl font-bold">Quiz</h1>

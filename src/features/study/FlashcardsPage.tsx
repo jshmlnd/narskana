@@ -72,7 +72,7 @@ export function FlashcardsPage() {
   return (
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-2xl flex-col">
       <div className="mb-3 flex items-center justify-between text-sm text-muted">
-        <Link to={`/decks/${id}`}>← Deck</Link>
+        <Link to={`/decks/${id}`} className="inline-flex min-h-tap items-center pr-3">← Deck</Link>
         <span>{index + 1} / {queue.length}</span>
       </div>
 

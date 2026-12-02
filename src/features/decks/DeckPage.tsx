@@ -71,7 +71,7 @@ export function DeckPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <header className="mb-4">
-        <Link to="/decks" className="text-sm text-muted">← Library</Link>
+        <Link to="/decks" className="inline-flex min-h-tap items-center pr-3 text-sm text-muted">← Library</Link>
         <h1 className="mt-1 text-2xl font-bold">{deck.title}</h1>
         <p className="text-muted">{cards.length} cards · {confirmed}/{cards.length} confirmed</p>
         <div className="mt-4 flex flex-wrap gap-2">
