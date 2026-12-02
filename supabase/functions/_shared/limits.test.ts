@@ -1,4 +1,4 @@
-import { LIMITS, manilaDay } from './limits';
+import { LIMITS, manilaDay } from './limits.ts';
 
 it('uses the Manila calendar day', () => {
   expect(manilaDay(new Date('2026-12-02T15:59:00Z'))).toBe('2026-12-02'); // 23:59 Manila

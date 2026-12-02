@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { LIMITS, manilaDay, type Plan, type UsageKind } from '../../supabase/functions/_shared/limits';
+import { LIMITS, manilaDay, type Plan, type UsageKind } from '../../supabase/functions/_shared/limits.ts';
 
 const COLUMN: Record<UsageKind, 'generations' | 'tutor_messages' | 'rationale_rewrites'> = {
   generation: 'generations',

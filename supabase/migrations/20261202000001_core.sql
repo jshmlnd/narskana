@@ -161,3 +161,42 @@ begin
 end $$;
 revoke execute on function public.consume_usage(uuid, text, date, int, int) from public, anon, authenticated;
 grant execute on function public.consume_usage(uuid, text, date, int, int) to service_role;
+
+-- AI generations (Plan 1, Task 6). One row per upload; caps chunk calls so one daily
+-- generation can't be stretched into unlimited Groq calls.
+create table public.generations (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  deck_id uuid not null references public.decks(id) on delete cascade,
+  chunk_calls int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table public.generations enable row level security;
+create policy generations_read_own on public.generations for select to authenticated using (user_id = auth.uid());
+
+create function public.claim_chunk_call(p_generation uuid, p_user uuid, p_cap int default 40)
+returns boolean language sql security definer set search_path = public as $$
+  with u as (
+    update public.generations set chunk_calls = chunk_calls + 1
+    where id = p_generation and user_id = p_user and chunk_calls < p_cap
+    returning 1
+  )
+  select exists (select 1 from u);
+$$;
+revoke execute on function public.claim_chunk_call(uuid, uuid, int) from public, anon, authenticated;
+grant execute on function public.claim_chunk_call(uuid, uuid, int) to service_role;
+
+-- Edge Function helper: upsert situations, returning ids for both new and existing rows.
+create function public.upsert_situations(p_deck uuid, p_texts text[])
+returns table (text text, id uuid) language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.situations (deck_id, text)
+  select p_deck, t from unnest(p_texts) t
+  on conflict (deck_id, text_hash) do nothing;
+  return query
+    select t, s.id from unnest(p_texts) t
+    join public.situations s on s.deck_id = p_deck
+      and s.text_hash = md5(lower(regexp_replace(trim(t), '\s+', ' ', 'g')));
+end $$;
+revoke execute on function public.upsert_situations(uuid, text[]) from public, anon, authenticated;
+grant execute on function public.upsert_situations(uuid, text[]) to service_role;
