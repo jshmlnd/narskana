@@ -18,7 +18,7 @@ select is((select count(*)::int from public.cards where deck_id = '20000000-0000
 
 insert into public.situations (deck_id, text) values ('20000000-0000-0000-0000-000000000001', 'Situation 1:  Nurse');
 insert into public.situations (deck_id, text) values ('20000000-0000-0000-0000-000000000001', 'situation 1: nurse') on conflict do nothing;
-select is((select count(*)::int from public.situations), 1, 'situation deduped by normalized text');
+select is((select count(*)::int from public.situations where deck_id = '20000000-0000-0000-0000-000000000001'), 1, 'situation deduped by normalized text');
 
 select is(
   (select count(*)::int from generate_series(1, 40) g where public.claim_chunk_call('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000d1')),
