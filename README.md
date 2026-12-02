@@ -31,3 +31,12 @@ update public.profiles set role = 'admin' where username = '<your username>';
 ```
 
 The admin page (`/admin`) reviews reported decks (dismiss or unlist) and manages invite codes.
+
+## Install on iPad or phone
+
+NarsKaNa is a website that can also sit on your home screen like an app:
+
+- **iPad / iPhone (Safari):** open the site, tap Share, then **Add to Home Screen**.
+- **Android / Chrome:** open the site, then menu → **Install app** (or **Add to Home screen**).
+
+Decks you've opened once can be studied offline (Flashcards and Quiz); your progress uploads when you're back online.

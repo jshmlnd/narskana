@@ -5,6 +5,7 @@ import Dock from '../components/reactbits/Dock';
 import { useEffect } from 'react';
 import { useMe } from './useMe';
 import { useOnline } from './useOnline';
+import { OfflineBanner } from './OfflineBanner';
 import { syncPendingReviews } from '../data/reviews';
 
 const isActive = (pathname: string, to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
@@ -37,6 +38,7 @@ export function AppShell() {
           {me && <Link to={`/u/${me.username}`} className="ml-auto inline-flex min-h-tap items-center text-sm text-muted hover:text-zinc-100">@{me.username}</Link>}
         </div>
       </header>
+      <OfflineBanner />
       {/* Bottom padding keeps page content clear of the Dock. */}
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-6 lg:pt-8">
         <Outlet />
