@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { ApiError } from './api';
+import { likePattern } from '../lib/likePattern';
 import type { ProfileRow } from './types';
 
 const COLUMNS = 'id, username, display_name, avatar_url, bio, plan, role';
@@ -30,4 +31,12 @@ export async function uploadAvatar(file: File): Promise<string> {
   const { error } = await bucket.upload(path, file, { contentType: file.type });
   if (error) throw error;
   return bucket.getPublicUrl(path).data.publicUrl;
+}
+
+export async function searchProfiles(q: string): Promise<ProfileRow[]> {
+  // or() takes a filter string: drop characters that would end the value or add conditions.
+  const p = likePattern(q.replace(/[,()"]/g, ' '));
+  const { data, error } = await supabase.from('profiles').select(COLUMNS).or(`username.ilike.${p},display_name.ilike.${p}`).limit(10);
+  if (error) throw error;
+  return data as ProfileRow[];
 }

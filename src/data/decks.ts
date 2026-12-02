@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { ApiError } from './api';
+import { likePattern } from '../lib/likePattern';
 import type { CardCounts, DeckRow, OwnerSummary, Visibility } from './types';
 
 export type DeckWithCounts = DeckRow & { card_count: number; confirmed_count: number };
@@ -91,4 +92,20 @@ export async function listPublicDecks(ownerId: string): Promise<DeckWithCounts[]
   if (error) throw error;
   const counts = await cardCounts(data.map((d) => d.id));
   return data.map((d) => ({ ...d, ...(counts[d.id] ?? { card_count: 0, confirmed_count: 0 }) }));
+}
+
+export type PublicDeckHit = DeckWithCounts & { owner: Pick<OwnerSummary, 'username'> };
+
+/** Public decks whose title matches q (newest first); the 20 newest when q is empty. */
+export async function searchPublicDecks(q: string): Promise<PublicDeckHit[]> {
+  const { data, error } = await supabase
+    .from('decks')
+    .select('*, owner:profiles!decks_owner_id_fkey(username)')
+    .eq('visibility', 'public')
+    .ilike('title', likePattern(q))
+    .order('updated_at', { ascending: false })
+    .limit(20);
+  if (error) throw error;
+  const counts = await cardCounts(data.map((d) => d.id));
+  return (data as (DeckRow & { owner: { username: string } })[]).map((d) => ({ ...d, ...(counts[d.id] ?? { card_count: 0, confirmed_count: 0 }) }));
 }

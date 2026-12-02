@@ -1,12 +1,14 @@
 const upload = vi.hoisted(() => vi.fn());
+const orFilter = vi.hoisted(() => vi.fn());
 vi.mock('../lib/supabase', () => ({
   supabase: {
+    from: () => ({ select: () => ({ or: (f: string) => { orFilter(f); return { limit: () => Promise.resolve({ data: [], error: null }) }; } }) }),
     auth: { getUser: () => Promise.resolve({ data: { user: { id: 'uid1' } } }) },
     storage: { from: () => ({ upload, getPublicUrl: (p: string) => ({ data: { publicUrl: `https://cdn/${p}` } }) }) },
   },
 }));
 
-import { uploadAvatar } from './profiles';
+import { searchProfiles, uploadAvatar } from './profiles';
 
 beforeEach(() => upload.mockReset().mockResolvedValue({ error: null }));
 
@@ -26,4 +28,11 @@ it('uploads into the user folder and returns the public URL', async () => {
   const url = await uploadAvatar(file(10_000, 'image/png'));
   expect(upload.mock.calls[0][0]).toMatch(/^uid1\/avatar-\d+\.png$/);
   expect(url).toMatch(/^https:\/\/cdn\/uid1\/avatar-\d+\.png$/);
+});
+
+it('people search text cannot add filter conditions', async () => {
+  await searchProfiles('ana,role.eq.admin)');
+  const f: string = orFilter.mock.calls[0][0];
+  expect(f.split(',')).toHaveLength(2); // exactly the two intended conditions
+  expect(f).not.toContain(')');
 });
