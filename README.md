@@ -21,3 +21,13 @@ insert into public.invite_codes (code, max_uses) values ('CLASSMATES', 10);
 ```
 
 Local test account (created during development against the local stack only): username `tester1`, email `tester1@narskana.test`, password `localdev-pass-1` (and `tester2` / `tester2@narskana.test` / `localdev-pass-2`). They disappear on `npx supabase db reset`.
+
+## Admin
+
+Make yourself admin in the Supabase SQL editor (then reload the site; an Admin link appears in the header):
+
+```sql
+update public.profiles set role = 'admin' where username = '<your username>';
+```
+
+The admin page (`/admin`) reviews reported decks (dismiss or unlist) and manages invite codes.
