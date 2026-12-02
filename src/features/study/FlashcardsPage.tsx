@@ -105,7 +105,7 @@ export function FlashcardsPage() {
 
       {error && <p className="mt-3 text-sm text-red-400" role="alert">{error}</p>}
 
-      <div className="sticky bottom-20 mt-4 lg:bottom-4">
+      <div className="sticky bottom-4 mt-4">
         {flipped ? (
           <div className="grid grid-cols-4 gap-2">
             {RATINGS.map((r) => (
