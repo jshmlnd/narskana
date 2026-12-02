@@ -14,7 +14,22 @@ export type DeckRow = {
   draft: boolean;
   created_at: string;
   updated_at: string;
+  unlisted_by_admin: boolean;
+  imported_from: string | null;
 };
+
+export type ProfileRow = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+  plan: 'free' | 'paid';
+  role: 'user' | 'admin';
+};
+
+export type OwnerSummary = Pick<ProfileRow, 'id' | 'username' | 'display_name' | 'avatar_url'>;
+export type CardCounts = { card_count: number; confirmed_count: number };
 
 export type SituationRow = { id: string; deck_id: string; text: string };
 

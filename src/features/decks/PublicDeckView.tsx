@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { importDeck } from '../../data/decks';
+import type { CardCounts, CardRow, DeckRow, OwnerSummary, SituationRow } from '../../data/types';
+import { Button } from '../../components/Button';
+import { UnverifiedBadge } from '../../components/UnverifiedBadge';
+import { ReportDialog } from './ReportDialog';
+
+type Props = {
+  deck: DeckRow;
+  owner: OwnerSummary;
+  counts: CardCounts;
+  cards: CardRow[];
+  situations: Record<string, SituationRow>;
+};
+
+export function PublicDeckView({ deck, owner, counts, cards }: Props) {
+  const nav = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
+
+  async function doImport() {
+    setBusy(true);
+    setError(null);
+    try {
+      const id = await importDeck(deck.id);
+      nav(`/decks/${id}`, { state: { imported: true } });
+    } catch {
+      setError("Couldn't import this deck. Try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <header className="mb-4">
+        <h1 className="text-2xl font-bold">{deck.title}</h1>
+        <p className="text-muted">
+          by <Link to={`/u/${owner.username}`} className="text-accent">@{owner.username}</Link>
+          {' · '}{counts.card_count} cards · <span>{counts.confirmed_count}/{counts.card_count} confirmed</span>
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link to={`/decks/${deck.id}/flashcards`}><Button disabled={!cards.length}>Flashcards</Button></Link>
+          <Link to={`/decks/${deck.id}/quiz`}><Button variant="ghost" disabled={!cards.length}>Quiz</Button></Link>
+          <Button variant="ghost" onClick={doImport} disabled={busy}>{busy ? 'Importing…' : 'Import'}</Button>
+          <Button variant="ghost" onClick={() => setReporting(true)}>Report</Button>
+        </div>
+        {error && <p className="mt-2 text-sm text-red-400" role="alert">{error}</p>}
+        <p className="mt-3 text-xs text-muted">Import makes your own copy you can edit and check. Studying here keeps your own schedule.</p>
+      </header>
+
+      <ul className="space-y-2">
+        {cards.map((c) => (
+          <li key={c.id} className="rounded-xl border border-line bg-surface p-3">
+            <p className="line-clamp-2">
+              {c.source_number != null && <span className="mr-1 text-muted">{c.source_number}.</span>}
+              {c.type === 'mcq' ? c.stem : c.front}
+            </p>
+            {c.answer_status === 'suggested' && <div className="mt-1"><UnverifiedBadge /></div>}
+          </li>
+        ))}
+      </ul>
+
+      {reporting && <ReportDialog deckId={deck.id} onClose={() => setReporting(false)} />}
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
-import type { DeckRow } from './types';
+import { ApiError } from './api';
+import type { CardCounts, DeckRow, OwnerSummary, Visibility } from './types';
 
 export type DeckWithCounts = DeckRow & { card_count: number; confirmed_count: number };
 
@@ -49,4 +50,38 @@ export async function deleteDeck(id: string) {
 export async function finishDraft(id: string) {
   const { error } = await supabase.from('decks').update({ draft: false }).eq('id', id);
   if (error) throw error;
+}
+
+export async function setVisibility(id: string, visibility: Visibility): Promise<void> {
+  const { error } = await supabase.from('decks').update({ visibility }).eq('id', id);
+  if (error?.code === '23514') throw new ApiError(0, 'not_allowed'); // draft or unlisted by admin
+  if (error) throw error;
+}
+
+export async function importDeck(id: string): Promise<string> {
+  const { data, error } = await supabase.rpc('import_deck', { p_deck: id });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function cardCounts(ids: string[]): Promise<Record<string, CardCounts>> {
+  if (!ids.length) return {};
+  const { data, error } = await supabase.from('deck_card_counts').select('deck_id, card_count, confirmed_count').in('deck_id', ids);
+  if (error) throw error;
+  return Object.fromEntries(data.map((r) => [r.deck_id, { card_count: r.card_count, confirmed_count: r.confirmed_count }]));
+}
+
+/** The deck with its owner and counts, or null when the caller can't see it (private, unlisted or missing). */
+export async function getDeckView(id: string): Promise<{ deck: DeckRow; owner: OwnerSummary; counts: CardCounts } | null> {
+  const { data, error } = await supabase
+    .from('decks')
+    .select('*, owner:profiles!decks_owner_id_fkey(id, username, display_name, avatar_url)')
+    .eq('id', id)
+    .maybeSingle();
+  if (error?.code === '22P02') return null; // not a uuid
+  if (error) throw error;
+  if (!data) return null;
+  const { owner, ...deck } = data as DeckRow & { owner: OwnerSummary };
+  const counts = (await cardCounts([id]))[id] ?? { card_count: 0, confirmed_count: 0 };
+  return { deck, owner, counts };
 }

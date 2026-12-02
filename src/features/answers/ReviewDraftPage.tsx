@@ -2,6 +2,8 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { finishDraft } from '../../data/decks';
 import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
+import { useMe } from '../../app/useMe';
+import { NotOwner } from './NotOwner';
 import { AnswerReviewList } from './AnswerReviewList';
 import { useDeckCards } from './useDeckCards';
 import { useRationaleRewrite } from './useRationaleRewrite';
@@ -11,10 +13,12 @@ export function ReviewDraftPage() {
   const nav = useNavigate();
   const skipped = (useLocation().state as { skipped?: number } | null)?.skipped ?? 0;
   const { deck, cards, situations, reload } = useDeckCards(id);
+  const me = useMe();
   const rewrite = useRationaleRewrite(id, { onDone: reload, hasStale: cards.some((c) => c.rationale_stale) });
 
   if (deck === undefined) return <Spinner />;
   if (deck === null) return <p className="py-10 text-center text-muted">This deck isn't available.</p>;
+  if (me && deck.owner_id !== me.id) return <NotOwner deckId={id} />;
 
   return (
     <div className="mx-auto max-w-2xl">

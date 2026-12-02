@@ -1,35 +1,44 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { getDeck, deleteDeck } from '../../data/decks';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { getDeckView, deleteDeck } from '../../data/decks';
 import { createCard, deleteCard, listCards, setAnswer, updateCard } from '../../data/cards';
-import type { CardRow, DeckRow, SituationRow } from '../../data/types';
+import type { CardCounts, CardRow, DeckRow, OwnerSummary, SituationRow } from '../../data/types';
 import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 import { UnverifiedBadge } from '../../components/UnverifiedBadge';
 import { CardEditor, type CardFields } from './CardEditor';
 import { useMediaQuery, WIDE } from '../../app/useMediaQuery';
+import { useMe } from '../../app/useMe';
+import { VisibilityControl } from './VisibilityControl';
+import { ShareButton } from './ShareButton';
+import { PublicDeckView } from './PublicDeckView';
 
 type Editing = { card: CardRow | null } | null; // card null = new card
 
 export function DeckPage() {
   const { id } = useParams() as { id: string };
   const nav = useNavigate();
+  const justImported = (useLocation().state as { imported?: boolean } | null)?.imported;
+  const me = useMe();
   const [deck, setDeck] = useState<DeckRow | null | undefined>(undefined);
+  const [view, setView] = useState<{ owner: OwnerSummary; counts: CardCounts } | null>(null);
   const [cards, setCards] = useState<CardRow[]>([]);
   const [situations, setSituations] = useState<Record<string, SituationRow>>({});
   const [editing, setEditing] = useState<Editing>(null);
   const wide = useMediaQuery(WIDE);
 
   const load = useCallback(async () => {
-    const [d, c] = await Promise.all([getDeck(id), listCards(id)]);
-    setDeck(d);
+    const [v, c] = await Promise.all([getDeckView(id), listCards(id)]);
+    setDeck(v?.deck ?? null);
+    setView(v && { owner: v.owner, counts: v.counts });
     setCards(c.cards);
     setSituations(c.situations);
   }, [id]);
   useEffect(() => { load(); }, [load]);
 
-  if (deck === undefined) return <Spinner />;
-  if (deck === null) return <p className="py-10 text-center text-muted">This deck isn't available.</p>;
+  if (deck === undefined || me === undefined) return <Spinner />;
+  if (deck === null || !view) return <p className="py-10 text-center text-muted">This deck isn't available.</p>;
+  if (deck.owner_id !== me?.id) return <PublicDeckView deck={deck} owner={view.owner} counts={view.counts} cards={cards} situations={situations} />;
 
   const confirmed = cards.filter((c) => c.answer_status === 'confirmed').length;
 
@@ -74,6 +83,12 @@ export function DeckPage() {
         <Link to="/decks" className="inline-flex min-h-tap items-center pr-3 text-sm text-muted">← Library</Link>
         <h1 className="mt-1 text-2xl font-bold">{deck.title}</h1>
         <p className="text-muted">{cards.length} cards · {confirmed}/{cards.length} confirmed</p>
+        {justImported && <p className="mt-2 text-sm text-emerald-300">Imported. This copy is yours to edit.</p>}
+        {deck.imported_from && !justImported && <p className="mt-1 text-xs text-muted">Imported copy — changes here don't affect the original.</p>}
+        <div className="mt-3 flex flex-wrap items-start gap-3">
+          <VisibilityControl deck={deck} onChange={setDeck} />
+          {deck.visibility === 'public' && <ShareButton deckId={deck.id} title={deck.title} />}
+        </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to={`/decks/${id}/flashcards`}><Button disabled={!cards.length}>Flashcards</Button></Link>
           <Link to={`/decks/${id}/quiz`}><Button variant="ghost" disabled={!cards.length}>Quiz</Button></Link>
