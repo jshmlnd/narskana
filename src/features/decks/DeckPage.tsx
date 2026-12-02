@@ -29,8 +29,11 @@ export function DeckPage() {
   const wide = useMediaQuery(WIDE);
 
   const load = useCallback(async () => {
-    const [v, c] = await Promise.all([getDeckView(id), listCards(id)]);
-    setDeck(v?.deck ?? null);
+    // Cards only after the deck is known visible: a bad id must end on "not available", not a stuck spinner.
+    const v = await getDeckView(id).catch(() => null);
+    if (!v) { setDeck(null); return; }
+    const c = await listCards(id);
+    setDeck(v.deck);
     setView(v && { owner: v.owner, counts: v.counts });
     setCards(c.cards);
     setSituations(c.situations);

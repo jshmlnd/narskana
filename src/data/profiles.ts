@@ -21,16 +21,15 @@ export async function updateMyProfile(patch: { username?: string; display_name?:
   return data as ProfileRow;
 }
 
-/** Uploads to avatars/<uid>/ and returns the public URL. Checked here too so bad files never upload. */
+/** Uploads to avatars/<uid>/ and returns the stored path. Checked here too so bad files never upload. */
 export async function uploadAvatar(file: File): Promise<string> {
   const ext = AVATAR_TYPES[file.type];
   if (!ext || file.size > MAX_AVATAR_BYTES) throw new ApiError(0, 'bad_image');
   const { data: auth } = await supabase.auth.getUser();
   const path = `${auth.user!.id}/avatar-${Date.now()}.${ext}`;
-  const bucket = supabase.storage.from('avatars');
-  const { error } = await bucket.upload(path, file, { contentType: file.type });
+  const { error } = await supabase.storage.from('avatars').upload(path, file, { contentType: file.type });
   if (error) throw error;
-  return bucket.getPublicUrl(path).data.publicUrl;
+  return path;
 }
 
 export async function searchProfiles(q: string): Promise<ProfileRow[]> {

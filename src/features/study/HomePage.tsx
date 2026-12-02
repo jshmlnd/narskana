@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dueCounts } from '../../data/reviews';
-import { listMyDecks, type DeckWithCounts } from '../../data/decks';
+import { deckTitles } from '../../data/decks';
 import { Button } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 
-type Row = { deck: Pick<DeckWithCounts, 'id' | 'title'>; due: number; fresh: number };
+type Row = { deck: { id: string; title: string }; due: number; fresh: number };
 
 export function HomePage() {
   const [rows, setRows] = useState<Row[] | null>(null);
 
   useEffect(() => {
-    Promise.all([dueCounts(), listMyDecks()]).then(([counts, decks]) => {
-      const titles = new Map(decks.map((d) => [d.id, d]));
+    // Includes other people's public decks she studies, not only her own.
+    dueCounts().then(async (counts) => {
+      const active = counts.filter((c) => c.due > 0 || c.new > 0);
+      const titles = await deckTitles(active.map((c) => c.deck_id));
       setRows(
-        counts
-          .filter((c) => titles.has(c.deck_id) && (c.due > 0 || c.new > 0))
-          .map((c) => ({ deck: titles.get(c.deck_id)!, due: c.due, fresh: c.new }))
+        active
+          .filter((c) => titles[c.deck_id])
+          .map((c) => ({ deck: { id: c.deck_id, title: titles[c.deck_id] }, due: c.due, fresh: c.new }))
           .sort((a, b) => b.due - a.due),
       );
     });

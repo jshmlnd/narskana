@@ -109,3 +109,11 @@ export async function searchPublicDecks(q: string): Promise<PublicDeckHit[]> {
   const counts = await cardCounts(data.map((d) => d.id));
   return (data as (DeckRow & { owner: { username: string } })[]).map((d) => ({ ...d, ...(counts[d.id] ?? { card_count: 0, confirmed_count: 0 }) }));
 }
+
+/** Titles for the given decks the caller can see (private/unlisted ones simply don't come back). */
+export async function deckTitles(ids: string[]): Promise<Record<string, string>> {
+  if (!ids.length) return {};
+  const { data, error } = await supabase.from('decks').select('id, title').in('id', ids);
+  if (error) throw error;
+  return Object.fromEntries(data.map((d) => [d.id, d.title]));
+}
