@@ -6,3 +6,4 @@ supabase/functions/.env
 .superpowers/
 supabase/.temp
 *.log
+.claude/

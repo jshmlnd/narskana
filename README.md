@@ -19,3 +19,5 @@ Sign-up is invite-only. Until the admin page exists, create codes in the Supabas
 ```sql
 insert into public.invite_codes (code, max_uses) values ('CLASSMATES', 10);
 ```
+
+Local test account (created during development against the local stack only): username `tester1`, email `tester1@narskana.test`, password `localdev-pass-1`. It disappears on `npx supabase db reset`.
