@@ -39,3 +39,33 @@ Deno.test({ name: 'real db layer: dedupe, situations, conditional rationale save
     await admin.auth.admin.deleteUser(userId);
   }
 });
+
+Deno.test({ name: 'real db layer: tutor access and history', sanitizeOps: false, sanitizeResources: false }, async () => {
+  await admin.from('invite_codes').upsert({ code: 'DBTEST', max_uses: 1000 });
+  const mk = async () => {
+    const { data, error } = await admin.auth.admin.createUser({
+      email: `dbtest-${crypto.randomUUID()}@narskana.test`, password: 'x-' + crypto.randomUUID(), email_confirm: true,
+      user_metadata: { invite_code: 'DBTEST', username: 'db_' + crypto.randomUUID().slice(0, 8) },
+    });
+    if (error) throw error;
+    return data.user!.id;
+  };
+  const [a, b] = [await mk(), await mk()];
+  try {
+    const priv = await db.createDraftDeck(a, 'x.pdf', 'Private deck');
+    assertEquals(await db.readableDeck(b, priv), null, 'another user cannot reach a private deck');
+    assertEquals(await db.readableDeck(a, priv), { title: 'Private deck' });
+
+    await db.saveTutorMessages(a, priv, null, 'Why?', 'Because.');
+    await db.saveTutorMessages(a, priv, null, 'And then?', 'Then this.');
+    assertEquals(await db.tutorHistory(a, priv, 3), [
+      { role: 'assistant', content: 'Because.' },
+      { role: 'user', content: 'And then?' },
+      { role: 'assistant', content: 'Then this.' },
+    ], 'last messages, oldest first');
+    assertEquals(await db.tutorHistory(b, priv, 10), [], 'history is per user');
+  } finally {
+    await admin.auth.admin.deleteUser(a);
+    await admin.auth.admin.deleteUser(b);
+  }
+});

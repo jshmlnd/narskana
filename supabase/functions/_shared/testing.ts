@@ -16,12 +16,17 @@ export function fakeDeps(opts: { userId?: string | null } = {}) {
     staleCards: vi.fn().mockResolvedValue([]),
     countStale: vi.fn().mockResolvedValue(0),
     saveRationale: vi.fn().mockResolvedValue(true),
+    readableDeck: vi.fn().mockResolvedValue({ title: 'Deck' }),
+    tutorCards: vi.fn().mockResolvedValue([]),
+    tutorHistory: vi.fn().mockResolvedValue([]),
+    saveTutorMessages: vi.fn().mockResolvedValue(undefined),
   };
   return {
     userId: vi.fn().mockResolvedValue(opts.userId === undefined ? 'user1' : opts.userId),
     db,
     groq: vi.fn(),
     model: 'test-model',
+    tutorModel: 'test-tutor-model',
     apiKey: 'test-key',
     now: () => new Date('2026-12-02T03:00:00Z'),
   };

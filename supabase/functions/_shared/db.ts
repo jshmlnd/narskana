@@ -1,7 +1,8 @@
 /// <reference lib="deno.ns" />
 // Real dependencies for Edge Functions (Deno only — not imported by tests).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import type { CardInsert, Db, Deps } from './types.ts';
+import type { CardInsert, ChatTurn, Db, Deps } from './types.ts';
+import type { TutorCard } from './related.ts';
 import type { Plan } from './limits.ts';
 import { groqJson } from './groq.ts';
 
@@ -65,6 +66,29 @@ const db: Db = {
     if (r.error) throw r.error;
     return r.count ?? 0;
   },
+  async readableDeck(userId, deckId) {
+    const d = maybe(await service.from('decks').select('title, owner_id, visibility').eq('id', deckId).maybeSingle());
+    return d && (d.visibility === 'public' || d.owner_id === userId) ? { title: d.title } : null;
+  },
+  async tutorCards(deckId) {
+    const rows = must(
+      await service.from('cards').select('id, position, type, stem, choices, correct_index, front, back, rationale, answer_status, situations(text)').eq('deck_id', deckId).order('position'),
+    ) as unknown as (Omit<TutorCard, 'situation'> & { situations: { text: string } | null })[];
+    return rows.map(({ situations, ...c }) => ({ ...c, situation: situations?.text ?? null }));
+  },
+  async tutorHistory(userId, deckId, limit) {
+    const rows = must(
+      await service.from('tutor_messages').select('role, content').eq('user_id', userId).eq('deck_id', deckId).order('created_at', { ascending: false }).limit(limit),
+    ) as ChatTurn[];
+    return rows.reverse();
+  },
+  async saveTutorMessages(userId, deckId, cardId, user, assistant) {
+    const at = Date.now();
+    must(await service.from('tutor_messages').insert([
+      { user_id: userId, deck_id: deckId, card_id: cardId, role: 'user', content: user, created_at: new Date(at).toISOString() },
+      { user_id: userId, deck_id: deckId, card_id: cardId, role: 'assistant', content: assistant, created_at: new Date(at + 1).toISOString() },
+    ]).select('id'));
+  },
   async saveRationale(cardId, text, explainedIndex) {
     const rows = must(await service.from('cards').update({ rationale: text, rationale_stale: false }).eq('id', cardId).eq('correct_index', explainedIndex).select('id'));
     return rows.length > 0;
@@ -82,6 +106,7 @@ export function realDeps(): Deps {
     db,
     groq: (opts) => groqJson(opts),
     model: Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile',
+    tutorModel: Deno.env.get('GROQ_TUTOR_MODEL') ?? 'llama-3.1-8b-instant',
     apiKey: Deno.env.get('GROQ_API_KEY') ?? '',
     now: () => new Date(),
   };

@@ -1,5 +1,8 @@
 import type { Plan, UsageKind } from './limits.ts';
 import type { GroqOpts } from './groq.ts';
+import type { TutorCard } from './related.ts';
+
+export type ChatTurn = { role: 'user' | 'assistant'; content: string };
 
 export type CardInsert = {
   deck_id: string;
@@ -35,6 +38,12 @@ export interface Db {
   countStale(deckId: string): Promise<number>;
   /** Saves and clears the stale flag only if correct_index still equals the explained answer. */
   saveRationale(cardId: string, text: string, explainedIndex: number): Promise<boolean>;
+  /** The deck's title if it's public or owned by userId; null otherwise. */
+  readableDeck(userId: string, deckId: string): Promise<{ title: string } | null>;
+  tutorCards(deckId: string): Promise<TutorCard[]>;
+  /** The last `limit` messages, oldest first. */
+  tutorHistory(userId: string, deckId: string, limit: number): Promise<ChatTurn[]>;
+  saveTutorMessages(userId: string, deckId: string, cardId: string | null, user: string, assistant: string): Promise<void>;
 }
 
 export type Deps = {
@@ -42,6 +51,7 @@ export type Deps = {
   db: Db;
   groq(opts: GroqOpts): Promise<unknown>;
   model: string;
+  tutorModel: string;
   apiKey: string;
   now(): Date;
 };

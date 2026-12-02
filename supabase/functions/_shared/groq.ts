@@ -4,7 +4,15 @@ export class GroqRateLimitError extends Error {
   }
 }
 
-export type GroqOpts = { apiKey: string; model: string; system: string; user: string; maxTokens: number };
+export type GroqOpts = {
+  apiKey: string;
+  model: string;
+  system: string;
+  user: string;
+  maxTokens: number;
+  /** Earlier turns of a conversation, sent between the system and user messages. */
+  history?: { role: 'user' | 'assistant'; content: string }[];
+};
 
 export async function groqJson(opts: GroqOpts, fetchImpl: typeof fetch = fetch): Promise<unknown> {
   const res = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
@@ -17,6 +25,7 @@ export async function groqJson(opts: GroqOpts, fetchImpl: typeof fetch = fetch):
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: opts.system },
+        ...(opts.history ?? []),
         { role: 'user', content: opts.user },
       ],
     }),
