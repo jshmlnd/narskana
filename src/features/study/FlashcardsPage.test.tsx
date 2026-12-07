@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { CardRow } from '../../data/types';
@@ -12,6 +12,19 @@ const reviews = vi.hoisted(() => ({ getStudyQueue: vi.fn(), recordReview: vi.fn(
 vi.mock('../../data/reviews', () => reviews);
 vi.mock('../../data/cards', () => ({ listCards: vi.fn().mockResolvedValue({ cards: [], situations: {} }) }));
 vi.mock('../../data/decks', () => ({ getDeck: vi.fn().mockResolvedValue({ id: 'd1', title: 'Deck' }) }));
+
+// The real Stack animates with transforms; this stand-in exposes its onChange so the page's reaction can be tested.
+const stackMounts = vi.hoisted(() => ({ count: 0 }));
+vi.mock('../../components/reactbits/Stack', async () => {
+  const { useEffect } = await import('react');
+  return {
+    default: function FakeStack(props: { cards: React.ReactNode[]; onChange?: (i: number) => void }) {
+      // Like the real Stack, it reports its starting order (top card 0) when it mounts.
+      useEffect(() => { stackMounts.count++; props.onChange?.(0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+      return <div>{props.cards}<button onClick={() => props.onChange?.(1)}>shuffle stack</button></div>;
+    },
+  };
+});
 
 import { FlashcardsPage } from './FlashcardsPage';
 
@@ -71,4 +84,36 @@ it('says so when nothing is due', async () => {
   reviews.getStudyQueue.mockResolvedValue([]);
   renderPage();
   expect(await screen.findByText(/nothing due/i)).toBeInTheDocument();
+});
+
+it('tapping a wrong choice says Incorrect and reveals the answer', async () => {
+  renderPage();
+  await userEvent.click(await screen.findByRole('button', { name: /A\. Alpha/ }));
+  expect(screen.getByText('Incorrect')).toBeInTheDocument();
+  expect(screen.getByText('why c1')).toBeInTheDocument(); // answer revealed
+  expect(screen.getByRole('button', { name: 'Good' })).toBeInTheDocument(); // she still rates it
+});
+
+it('tapping the right choice says Correct', async () => {
+  renderPage();
+  await userEvent.click(await screen.findByRole('button', { name: /B\. Bravo/ }));
+  expect(screen.getByText('Correct')).toBeInTheDocument();
+});
+
+it('the next card starts fresh after rating', async () => {
+  renderPage();
+  await userEvent.click(await screen.findByRole('button', { name: /A\. Alpha/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'Good' }));
+  expect(await screen.findByText('Second question?')).toBeInTheDocument();
+  expect(screen.queryByText('Incorrect')).toBeNull();
+  expect(screen.getByRole('button', { name: /A\. Alpha/ })).toBeInTheDocument();
+});
+
+it('when the stack reorders itself, the page rebuilds it with the current card on top', async () => {
+  renderPage();
+  await screen.findByText('First question?');
+  const before = stackMounts.count;
+  await userEvent.click(screen.getByRole('button', { name: 'shuffle stack' }));
+  expect(stackMounts.count).toBe(before + 1);
+  expect(screen.getByText('First question?')).toBeInTheDocument();
 });

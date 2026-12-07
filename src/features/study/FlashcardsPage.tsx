@@ -27,6 +27,8 @@ export function FlashcardsPage() {
   const [index, setIndex] = useState(0);
   const [reviewed, setReviewed] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [stackEpoch, setStackEpoch] = useState(0);
   const [tutorOpen, setTutorOpen] = useState(false);
   const [noOfflineCopy, setNoOfflineCopy] = useState(false);
   const [deckTitle, setDeckTitle] = useState('');
@@ -50,6 +52,7 @@ export function FlashcardsPage() {
       if (rating === 1) setQueue((q) => [...q!, card]); // relearn before the session ends
       setReviewed((n) => n + 1);
       setFlipped(false);
+      setPicked(null);
       setIndex((i) => i + 1);
     } catch {
       setError("Couldn't save that review. Check your connection and try again.");
@@ -101,7 +104,9 @@ export function FlashcardsPage() {
         }}
       >
         <Stack
-          key={`${card.id}-${index}`}
+          key={`${card.id}-${index}-${stackEpoch}`}
+          // A flick or Space/arrow on the focused stack reorders it; rebuild so the current card stays on top.
+          onChange={(top) => { if (top !== 0) setStackEpoch((n) => n + 1); }}
           layout="deck"
           visible={3}
           depth={0.7}
@@ -113,7 +118,20 @@ export function FlashcardsPage() {
           cards={[
             <div key="face" className="h-full w-full overflow-y-auto rounded-2xl border border-line bg-surface p-5 sm:p-8">
               {card.type === 'mcq' ? (
-                <McqView card={card} situation={situation} showAnswer={flipped} />
+                <>
+                  {flipped && picked !== null && (
+                    <p className={`mb-3 font-semibold ${picked === card.correct_index ? 'text-emerald-300' : 'text-red-300'}`} role="status">
+                      {picked === card.correct_index ? 'Correct' : 'Incorrect'}
+                    </p>
+                  )}
+                  <McqView
+                    card={card}
+                    situation={situation}
+                    showAnswer={flipped}
+                    picked={picked}
+                    onPick={(i) => { setPicked(i); setFlipped(true); }}
+                  />
+                </>
               ) : (
                 <div>
                   <p className="text-lg font-medium">{card.front}</p>

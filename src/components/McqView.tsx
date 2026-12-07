@@ -10,9 +10,11 @@ type Props = {
   showAnswer: boolean;
   /** Highlights a picked choice (quiz). */
   picked?: number | null;
+  /** When set, choices are buttons until the answer is shown. */
+  onPick?: (index: number) => void;
 };
 
-export function McqView({ card, situation, showAnswer, picked = null }: Props) {
+export function McqView({ card, situation, showAnswer, picked = null, onPick }: Props) {
   return (
     <div>
       {situation && <SituationBlock text={situation.text} />}
@@ -32,8 +34,17 @@ export function McqView({ card, situation, showAnswer, picked = null }: Props) {
                 correct ? 'border-accent bg-accent-soft' : wrongPick ? 'border-red-500/60 bg-red-500/10' : 'border-line bg-surface'
               }`}
             >
-              <span className="font-semibold text-muted">{LETTERS[i]}.</span>
-              <span>{choice}</span>
+              {onPick && !showAnswer ? (
+                <button type="button" aria-label={`${LETTERS[i]}. ${choice}`} onClick={() => onPick(i)} className="-mx-3 -my-2 flex min-h-tap flex-1 items-start gap-3 rounded-xl px-3 py-2 text-left hover:bg-raised">
+                  <span className="font-semibold text-muted">{LETTERS[i]}.</span>
+                  <span>{choice}</span>
+                </button>
+              ) : (
+                <>
+                  <span className="font-semibold text-muted">{LETTERS[i]}.</span>
+                  <span>{choice}</span>
+                </>
+              )}
             </li>
           );
         })}
