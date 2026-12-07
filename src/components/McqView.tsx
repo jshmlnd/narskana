@@ -11,9 +11,11 @@ type Props = {
   picked?: number | null;
   /** When set, choices are buttons until the answer is shown. */
   onPick?: (index: number) => void;
+  /** Question only (front of a flashcard). */
+  hideChoices?: boolean;
 };
 
-export function McqView({ card, situation, showAnswer, picked = null, onPick }: Props) {
+export function McqView({ card, situation, showAnswer, picked = null, onPick, hideChoices = false }: Props) {
   return (
     <div>
       {situation && <SituationBlock text={situation.text} />}
@@ -22,7 +24,7 @@ export function McqView({ card, situation, showAnswer, picked = null, onPick }: 
         {card.stem}
       </p>
       <ol className="space-y-2">
-        {(card.choices ?? []).map((choice, i) => {
+        {(hideChoices ? [] : card.choices ?? []).map((choice, i) => {
           const correct = showAnswer && i === card.correct_index;
           const wrongPick = showAnswer && picked === i && !correct;
           // Correct gets a green swipe drawn in; a wrong pick gets the red pen.

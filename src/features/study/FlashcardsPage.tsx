@@ -5,7 +5,7 @@ import { getStudyQueue, recordReview } from '../../data/reviews';
 import { listCards } from '../../data/cards';
 import type { CardRow, SituationRow } from '../../data/types';
 import type { Rating } from '../../lib/srs';
-import { McqView } from '../../components/McqView';
+import { Flashcard } from './Flashcard';
 import { Spinner } from '../../components/Spinner';
 import { buttonClass } from '../../components/Button';
 import { SessionComplete } from './SessionComplete';
@@ -32,6 +32,8 @@ export function FlashcardsPage() {
   const [reviewed, setReviewed] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
+  const [showChoices, setShowChoices] = useState(false);
+  const pressX = useRef(0);
   const [stackEpoch, setStackEpoch] = useState(0);
   const [tutorOpen, setTutorOpen] = useState(false);
   const wide = useMediaQuery(WIDE);
@@ -45,13 +47,13 @@ export function FlashcardsPage() {
   const [fit, setFit] = useState(0);
   useEffect(() => {
     const el = face.current;
-    const body = el?.firstElementChild;
-    if (!el || !body || typeof ResizeObserver === 'undefined') return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const parts = [...el.children] as HTMLElement[];
     const ro = new ResizeObserver(() => {
       const cs = getComputedStyle(el);
-      setFit((body as HTMLElement).offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + el.offsetHeight - el.clientHeight);
+      setFit(parts.reduce((h, part) => h + part.offsetHeight, 0) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + el.offsetHeight - el.clientHeight);
     });
-    ro.observe(body);
+    parts.forEach((part) => ro.observe(part));
     return () => ro.disconnect();
   });
 
@@ -73,6 +75,7 @@ export function FlashcardsPage() {
       setReviewed((n) => n + 1);
       setFlipped(false);
       setPicked(null);
+      setShowChoices(false);
       setIndex((i) => i + 1);
     } catch {
       setError("Couldn't save that review. Check your connection and try again.");
@@ -82,7 +85,11 @@ export function FlashcardsPage() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return; // typing to Nuro
-      if (e.key === ' ' && !flipped) { e.preventDefault(); setFlipped(true); }
+      if (e.key === ' ') {
+        if (e.target instanceof Element && e.target.closest('button, a')) return; // Space presses the focused control
+        e.preventDefault();
+        setFlipped((f) => !f);
+      }
       else if (flipped && ['1', '2', '3', '4'].includes(e.key)) rate(Number(e.key) as Rating);
     };
     window.addEventListener('keydown', onKey);
@@ -143,35 +150,25 @@ export function FlashcardsPage() {
           radius={4}
           style={{ width: '100%', height: '100%' }}
           cards={[
-            <div key="face" ref={face} className="sheet h-full w-full overflow-hidden p-5 sm:p-8">
-              <div>
-              {card.type === 'mcq' ? (
-                <>
-                  {flipped && picked !== null && (
-                    <p className={`mb-3 font-mark font-bold ${picked === card.correct_index ? 'text-green-800' : 'text-pen'}`} role="status">
-                      {picked === card.correct_index ? 'Correct' : 'Incorrect'}
-                    </p>
-                  )}
-                  <McqView
-                    card={card}
-                    situation={situation}
-                    showAnswer={flipped}
-                    picked={picked}
-                    onPick={(i) => { setPicked(i); setFlipped(true); }}
-                  />
-                </>
-              ) : (
-                <div>
-                  <p className="text-lg font-medium">{card.front}</p>
-                  {flipped && (
-                    <>
-                      <hr className="my-4 border-line" />
-                      <p className="text-lg">{card.back}</p>
-                    </>
-                  )}
-                </div>
-              )}
-              </div>
+            <div
+              key="face"
+              ref={face}
+              className="sheet flex h-full w-full cursor-pointer flex-col overflow-hidden p-5 sm:p-8"
+              onPointerDown={(e) => { pressX.current = e.clientX; }}
+              onClick={(e) => {
+                if ((e.target as Element).closest('button, a') || Math.abs(e.clientX - pressX.current) > 6) return; // a control, or a swipe
+                setFlipped((f) => !f);
+              }}
+            >
+              <Flashcard
+                card={card}
+                situation={situation}
+                flipped={flipped}
+                picked={picked}
+                showChoices={showChoices}
+                onToggleChoices={() => setShowChoices((v) => !v)}
+                onPick={(i) => { setPicked(i); setFlipped(true); }}
+              />
             </div>,
             ...queue.slice(index + 1, index + 3).map((next) => (
               <div key={next.id} aria-hidden className="flex h-full w-full items-center justify-center rounded-sheet border border-line bg-surface shadow-sheet">

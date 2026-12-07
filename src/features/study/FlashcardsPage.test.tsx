@@ -46,7 +46,12 @@ it('hides the answer until the card is flipped', async () => {
   expect(await screen.findByText('First question?')).toBeInTheDocument();
   expect(screen.queryByText('why c1')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Good' })).toBeNull();
+  expect(screen.getByText('Question')).toBeInTheDocument();
+  expect(screen.queryByText('Bravo')).toBeNull(); // no choices on the front
   await userEvent.click(screen.getByRole('button', { name: 'Show answer' }));
+  expect(screen.getByText('Answer')).toBeInTheDocument();
+  expect(screen.getByText('Bravo')).toBeInTheDocument();
+  expect(screen.queryByText('First question?')).toBeNull(); // the back is just the answer
   expect(screen.getByRole('button', { name: 'Good' })).toBeInTheDocument();
   expect(screen.queryByText('why c1')).toBeNull(); // explanations live on the deck page
 });
@@ -86,27 +91,52 @@ it('says so when nothing is due', async () => {
   expect(await screen.findByText(/nothing due/i)).toBeInTheDocument();
 });
 
+it('clicking the card or pressing Space flips it both ways', async () => {
+  renderPage();
+  await userEvent.click(await screen.findByText('First question?'));
+  expect(screen.getByText('Bravo')).toBeInTheDocument();
+  await userEvent.keyboard(' ');
+  expect(screen.getByText('First question?')).toBeInTheDocument();
+});
+
+const showChoices = async () => userEvent.click(await screen.findByRole('button', { name: 'Show choices' }));
+
 it('tapping a wrong choice says Incorrect and reveals the answer', async () => {
   renderPage();
-  await userEvent.click(await screen.findByRole('button', { name: /A\. Alpha/ }));
+  await showChoices();
+  await userEvent.click(screen.getByRole('button', { name: /A\. Alpha/ }));
   expect(screen.getByText('Incorrect')).toBeInTheDocument();
-  expect(screen.getByText('Bravo').closest('[data-correct]')).toHaveAttribute('data-correct', 'true'); // answer revealed
+  expect(screen.getByText('Bravo')).toBeInTheDocument(); // answer revealed
+  expect(screen.getByText('Alpha')).toHaveClass('pen-strike');
   expect(screen.getByRole('button', { name: 'Good' })).toBeInTheDocument(); // she still rates it
 });
 
 it('tapping the right choice says Correct', async () => {
   renderPage();
-  await userEvent.click(await screen.findByRole('button', { name: /B\. Bravo/ }));
+  await showChoices();
+  await userEvent.click(screen.getByRole('button', { name: /B\. Bravo/ }));
   expect(screen.getByText('Correct')).toBeInTheDocument();
 });
 
 it('the next card starts fresh after rating', async () => {
   renderPage();
-  await userEvent.click(await screen.findByRole('button', { name: /A\. Alpha/ }));
+  await showChoices();
+  await userEvent.click(screen.getByRole('button', { name: /A\. Alpha/ }));
   await userEvent.click(screen.getByRole('button', { name: 'Good' }));
   expect(await screen.findByText('Second question?')).toBeInTheDocument();
   expect(screen.queryByText('Incorrect')).toBeNull();
-  expect(screen.getByRole('button', { name: /A\. Alpha/ })).toBeInTheDocument();
+  expect(screen.queryByText('Alpha')).toBeNull(); // choices hidden again
+});
+
+it('reads the visible side aloud without flipping', async () => {
+  const speak = vi.fn();
+  vi.stubGlobal('speechSynthesis', { speak, cancel: vi.fn() });
+  vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+  renderPage();
+  await userEvent.click(await screen.findByRole('button', { name: 'Read aloud' }));
+  expect(speak.mock.calls[0][0].text).toBe('First question?');
+  expect(screen.getByText('Question')).toBeInTheDocument();
+  vi.unstubAllGlobals();
 });
 
 it('when the stack reorders itself, the page rebuilds it with the current card on top', async () => {
