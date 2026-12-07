@@ -36,3 +36,9 @@ it('shows the situation collapsed behind a toggle', () => {
   render(<McqView card={card} situation={{ id: 's1', deck_id: 'd1', text: 'Situation 1: Nurse Larry was hired' }} showAnswer={false} />);
   expect(screen.getByRole('button', { name: /situation/i })).toHaveAttribute('aria-expanded', 'false');
 });
+
+it('the right answer is green and a wrong pick is red', () => {
+  render(<McqView card={card} situation={null} showAnswer picked={0} />);
+  expect(screen.getByText('Charlie').closest('li')).toHaveClass('border-emerald-500/70');
+  expect(screen.getByText('Alpha').closest('li')).toHaveClass('border-red-500/60');
+});

@@ -31,7 +31,7 @@ export function McqView({ card, situation, showAnswer, picked = null, onPick }: 
               key={i}
               data-correct={correct ? 'true' : undefined}
               className={`flex min-h-tap items-start gap-3 rounded-xl border px-3 py-2 ${
-                correct ? 'border-accent bg-accent-soft' : wrongPick ? 'border-red-500/60 bg-red-500/10' : 'border-line bg-surface'
+                correct ? 'border-emerald-500/70 bg-emerald-500/10' : wrongPick ? 'border-red-500/60 bg-red-500/10' : 'border-line bg-surface'
               }`}
             >
               {onPick && !showAnswer ? (
