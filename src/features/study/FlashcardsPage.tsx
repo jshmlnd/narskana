@@ -199,12 +199,10 @@ export function FlashcardsPage() {
             Show answer
           </button>
         )}
-        {flipped && (
-          <div className="mt-2 flex items-center justify-between text-xs text-muted">
-            <span>Swipe right for Good, left for Again</span>
-            <button className="min-h-tap px-2 font-bold text-ink underline decoration-accent decoration-2" onClick={() => (wide ? toggleDock(true) : setTutorOpen(true))}>Ask about this card</button>
-          </div>
-        )}
+        <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
+          <span>{flipped && 'Swipe right for Good, left for Again'}</span>
+          <button className={buttonClass('ghost', 'shrink-0 text-sm')} onClick={() => (wide ? toggleDock(true) : setTutorOpen(true))}>Ask about this deck</button>
+        </div>
         {tutorOpen && !wide && <TutorPanel deckId={id} deckTitle={deckTitle} cardId={card.id} cardStem={cardStem} onClose={() => setTutorOpen(false)} />}
       </div>
     </div>

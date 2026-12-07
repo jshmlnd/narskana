@@ -56,3 +56,10 @@ it('PDF export is a PDF with the answers in it', async () => {
   expect(text.startsWith('%PDF')).toBe(true);
   expect(text).toContain('Answer: B. Bravo');
 });
+
+it('PDF explanations stay readable when Nuro writes characters Helvetica lacks', async () => {
+  // Real explanation from a generated deck: U+2011 non-breaking hyphens, plus an arrow and ≥.
+  const tricky = [{ ...cards[1], rationale: 'Dressings are non‑sterile; BP ≥ 140 → refer.' }];
+  const text = new TextDecoder('latin1').decode(await blobText(toPdf('NP1', toRows(tricky, situations))));
+  expect(text).toContain('Explanation: Dressings are non-sterile; BP >= 140 -> refer.');
+});

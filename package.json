@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
+    "deploy": "npm run build && wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "test:functions-db": "sh scripts/test-functions-db.sh"

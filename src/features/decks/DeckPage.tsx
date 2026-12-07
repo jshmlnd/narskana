@@ -99,13 +99,14 @@ export function DeckPage() {
         <p className="text-muted">{cards.length} cards · <RollingNumber value={confirmed} after={`/${cards.length} confirmed`} /></p>
         {justImported && <p className="mt-2 text-sm text-green-800">Imported. This copy is yours to edit.</p>}
         {deck.imported_from && !justImported && <p className="mt-1 text-xs text-muted">Imported copy — changes here don't affect the original.</p>}
-        <div className="mt-3 flex flex-wrap items-start gap-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <VisibilityControl deck={deck} onChange={setDeck} />
           {deck.visibility === 'public' && <ShareButton deckId={deck.id} title={deck.title} />}
           {deck.visibility === 'public' && <DeckLike deckId={deck.id} isOwner />}
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {!cards.length ? <Button disabled>Flashcards</Button> : <Link to={`/decks/${id}/flashcards`} className={buttonClass('primary')}>Flashcards</Link>}
+        {/* Compact action row: smaller text and padding, still a comfortable 38px tap height. */}
+        <div className="mt-4 flex flex-wrap gap-1.5 text-sm [&_a]:min-h-[38px] [&_a]:px-3 [&_button]:min-h-[38px] [&_button]:px-3">
+          {!cards.length ? <Button variant="ghost" disabled>Flashcards</Button> : <Link to={`/decks/${id}/flashcards`} className={buttonClass('ghost')}>Flashcards</Link>}
           {!cards.length ? <Button variant="ghost" disabled>Quiz</Button> : <Link to={`/decks/${id}/quiz`} className={buttonClass('ghost')}>Quiz</Link>}
           {!cards.some((c) => c.type === 'mcq') ? <Button variant="ghost" disabled>Check answers</Button> : <Link to={`/decks/${id}/check`} className={buttonClass('ghost')}>Check answers</Link>}
           <Button variant="ghost" onClick={() => setEditing({ card: null })}>Add card</Button>
