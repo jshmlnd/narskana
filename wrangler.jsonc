@@ -8,5 +8,6 @@
     // Client-side routes (/decks/…, /welcome) load index.html instead of a 404.
     "not_found_handling": "single-page-application"
   },
-  "routes": [{ "pattern": "narskana.study", "custom_domain": true }]
+  "routes": [{ "pattern": "narskana.study", "custom_domain": true }],
+  "observability": { "enabled": true }
 }
