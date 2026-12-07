@@ -47,7 +47,7 @@ export function FinishSignupPage() {
         {error && <p className="text-sm text-pen" role="alert">{error}</p>}
         <Button className="w-full" disabled={busy}>{busy ? 'Saving…' : 'Start reviewing'}</Button>
       </form>
-      <button type="button" className="mt-4 w-full min-h-tap text-sm text-muted underline" onClick={async () => { await supabase.auth.signOut(); nav('/login', { replace: true }); }}>
+      <button type="button" className="mt-4 w-full min-h-tap text-sm text-muted underline" onClick={async () => { await supabase.auth.signOut({ scope: 'local' }); nav('/login', { replace: true }); }}>
         Use a different account
       </button>
     </AuthLayout>

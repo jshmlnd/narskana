@@ -51,7 +51,7 @@ export function ProfilePage() {
             <Button variant="ghost" onClick={() => setEditing(true)}>Edit profile</Button>
             <Button variant="ghost" onClick={() => setSettingPassword(true)}>Set password</Button>
             {me?.role === 'admin' && <Link to="/admin" className={buttonClass('ghost')}>Admin</Link>}
-            <Button variant="ghost" onClick={async () => { await supabase.auth.signOut(); nav('/login'); }}>Log out</Button>
+            <Button variant="ghost" onClick={async () => { await supabase.auth.signOut({ scope: 'local' }); nav('/login'); }}>Log out</Button>
           </div>
         )}
       </header>
