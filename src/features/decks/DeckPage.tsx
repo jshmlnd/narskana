@@ -10,7 +10,6 @@ import { createCard, deleteCard, listCards, setAnswer, updateCard } from '../../
 import type { CardCounts, CardRow, DeckRow, OwnerSummary, SituationRow } from '../../data/types';
 import { Button, buttonClass } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
-import { UnverifiedBadge } from '../../components/UnverifiedBadge';
 import { CardEditor, type CardFields } from './CardEditor';
 import { useMediaQuery, WIDE } from '../../app/useMediaQuery';
 import { useMe } from '../../app/useMe';
@@ -129,7 +128,6 @@ export function DeckPage() {
                 </p>
                 <div className="mt-1 flex items-center gap-2 text-xs text-muted">
                   {c.situation_id && situations[c.situation_id] && <span className="min-w-0 truncate font-mark">{situations[c.situation_id].text.slice(0, 40)}</span>}
-                  {c.answer_status === 'suggested' && <UnverifiedBadge />}
                   {c.answer_status === 'confirmed' && <span className="hl-green font-mark text-ink">confirmed</span>}
                 </div>
               </button>

@@ -23,7 +23,7 @@ it('rows follow deck order and show each situation once', () => {
   expect(rows.map((r) => r.number)).toEqual(['1', '2', '3']);
   expect(rows[0].situation).toContain('Nurse Larry');
   expect(rows[1].situation).toBeNull();
-  expect(rows[1]).toMatchObject({ unverified: true, answer: 'B. Bravo', choices: ['A. Alpha', 'B. Bravo'], explanation: 'Because B.' });
+  expect(rows[1]).toMatchObject({ answer: 'B. Bravo', choices: ['A. Alpha', 'B. Bravo'], explanation: 'Because B.' });
   expect(rows[2]).toMatchObject({ question: 'Crude birth rate formula', choices: [], answer: 'Live births / population x 1000' });
 });
 
@@ -33,12 +33,13 @@ it('makes safe file names', () => {
   expect(safeFileName('x'.repeat(200))).toHaveLength(80);
 });
 
-it('Word export contains every question, answer and the unverified mark', async () => {
+it('Word export contains every question, answer and explanation', async () => {
   const zip = await JSZip.loadAsync(await blobText(await toDocx('NP1', toRows(cards, situations))));
   const xml = await zip.file('word/document.xml')!.async('string');
   expect(xml).toContain('Primary focus of CHN:');
   expect(xml).toContain('Answer: B. Bravo');
-  expect(xml).toContain('(Unverified)');
+  expect(xml).toContain('Explanation: Because B.');
+  expect(xml).not.toContain('Unverified');
   expect(xml.indexOf('Community as client')).toBeLessThan(xml.indexOf('Primary focus'));
 });
 
@@ -47,7 +48,8 @@ it('PowerPoint export has a title slide plus a question and an answer slide per 
   const slides = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
   expect(slides).toHaveLength(7);
   const all = (await Promise.all(slides.map((s) => zip.file(s)!.async('string')))).join('');
-  expect(all).toContain('(Unverified)');
+  expect(all).toContain('Explanation');
+  expect(all).not.toContain('Unverified');
 });
 
 it('PDF export is a PDF with the answers in it', async () => {

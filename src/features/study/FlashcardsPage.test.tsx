@@ -48,7 +48,7 @@ it('hides the answer until the card is flipped', async () => {
   expect(screen.queryByRole('button', { name: 'Good' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Show answer' }));
   expect(screen.getByText('why c1')).toBeInTheDocument();
-  expect(screen.getByText('Unverified')).toBeInTheDocument();
+  expect(screen.getByText('Explanation')).toBeInTheDocument();
 });
 
 it('rating records the review and moves to the next card', async () => {

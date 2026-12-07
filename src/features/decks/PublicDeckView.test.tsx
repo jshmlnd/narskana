@@ -34,7 +34,7 @@ it('shows the owner and confirmation count, with no owner controls', () => {
   renderView();
   expect(screen.getByRole('link', { name: /@owner/ })).toHaveAttribute('href', '/u/owner');
   expect(screen.getByText('2/3 confirmed')).toBeInTheDocument();
-  expect(screen.getAllByText('Unverified')).toHaveLength(1);
+  expect(screen.queryByText('Unverified')).toBeNull();
   for (const name of ['Add card', 'Check answers', 'Delete deck']) expect(screen.queryByRole('button', { name })).toBeNull();
 });
 

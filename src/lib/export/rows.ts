@@ -8,7 +8,6 @@ export type ExportRow = {
   choices: string[];
   answer: string;
   explanation: string;
-  unverified: boolean;
 };
 
 /** Cards in deck order, flattened for export. A situation is printed only before the first card that uses it. */
@@ -28,7 +27,6 @@ export function toRows(cards: CardRow[], situations: Record<string, SituationRow
         choices: mcq ? (c.choices ?? []).map((ch, j) => `${LETTERS[j]}. ${ch}`) : [],
         answer: mcq ? `${LETTERS[c.correct_index ?? 0]}. ${c.choices?.[c.correct_index ?? 0] ?? ''}` : c.back ?? '',
         explanation: c.rationale,
-        unverified: c.answer_status === 'suggested',
       };
     });
 }

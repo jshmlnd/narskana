@@ -1,6 +1,5 @@
 import type { CardRow, SituationRow } from '../data/types';
 import { SituationBlock } from './SituationBlock';
-import { UnverifiedBadge } from './UnverifiedBadge';
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -60,8 +59,12 @@ export function McqView({ card, situation, showAnswer, picked = null, onPick }: 
 export function AnswerNotes({ card }: { card: CardRow }) {
   return (
     <div className="mt-4 space-y-2">
-      {card.answer_status === 'suggested' && <UnverifiedBadge />}
-      {card.rationale && <p className="max-w-prose text-[15px] leading-relaxed text-ink/85">{card.rationale}</p>}
+      {card.rationale && (
+        <div className="max-w-prose">
+          <p className="font-mark text-xs font-bold uppercase tracking-wide text-muted">Explanation</p>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink/85">{card.rationale}</p>
+        </div>
+      )}
       {card.rationale_stale && <p className="font-mark text-xs text-amber-900">Explanation may not match the answer</p>}
     </div>
   );

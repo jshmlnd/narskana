@@ -5,7 +5,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { importDeck } from '../../data/decks';
 import type { CardCounts, CardRow, DeckRow, OwnerSummary, SituationRow } from '../../data/types';
 import { Button, buttonClass } from '../../components/Button';
-import { UnverifiedBadge } from '../../components/UnverifiedBadge';
 import { ReportDialog } from './ReportDialog';
 import { DeckLike } from './DeckLike';
 import { TutorPanel } from '../tutor/TutorPanel';
@@ -66,7 +65,6 @@ export function PublicDeckView({ deck, owner, counts, cards }: Props) {
               {c.source_number != null && <span className="mr-1 text-muted">{c.source_number}.</span>}
               {c.type === 'mcq' ? c.stem : c.front}
             </p>
-            {c.answer_status === 'suggested' && <div className="mt-1"><UnverifiedBadge /></div>}
           </li>
         ))}
       </ul>

@@ -41,7 +41,7 @@ export function toPdf(title: string, rows: ExportRow[]): Blob {
     if (r.situation) write(r.situation, 'italic');
     write(`${r.number}. ${r.question}`, 'bold');
     for (const ch of r.choices) write(ch, 'normal', 11, 16);
-    write(`Answer: ${r.answer}${r.unverified ? ' (Unverified)' : ''}`, 'bold');
+    write(`Answer: ${r.answer}`, 'bold');
     if (r.explanation) write(`Explanation: ${r.explanation}`);
     y += LINE;
   }

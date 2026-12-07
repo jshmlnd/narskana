@@ -32,8 +32,10 @@ export async function toPptx(title: string, rows: ExportRow[]): Promise<Blob> {
     a.background = { color: BG };
     a.addText(`${r.number}. Answer`, { x: 0.6, y: 0.5, w: 12, h: 0.7, fontSize: 18, color: MUTED });
     a.addText(r.answer, { x: 0.6, y: 1.3, w: 12, h: 1.4, fontSize: 30, bold: true, color: ACCENT, valign: 'top' });
-    if (r.unverified) a.addText('(Unverified) — Nuro picked this answer; it has not been checked yet.', { x: 0.6, y: 2.8, w: 12, h: 0.6, fontSize: 14, color: 'fcd34d' });
-    if (r.explanation) a.addText(r.explanation, { x: 0.6, y: 3.6, w: 12, h: 2.5, fontSize: 18, color: TEXT, valign: 'top' });
+    if (r.explanation) {
+      a.addText('Explanation', { x: 0.6, y: 2.9, w: 12, h: 0.6, fontSize: 16, bold: true, color: MUTED });
+      a.addText(r.explanation, { x: 0.6, y: 3.5, w: 12, h: 2.6, fontSize: 18, color: TEXT, valign: 'top' });
+    }
   }
   return (await pptx.write({ outputType: 'blob' })) as Blob;
 }

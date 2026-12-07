@@ -12,19 +12,14 @@ it('hides the answer until asked', () => {
   render(<McqView card={card} situation={null} showAnswer={false} />);
   expect(screen.getByText('The primary focus of CHN is:')).toBeInTheDocument();
   expect(screen.queryByText('Because prevention.')).toBeNull();
-  expect(screen.queryByText('Unverified')).toBeNull();
 });
 
-it('marks a suggested answer as Unverified', () => {
+it('shows the answer with its explanation', () => {
   render(<McqView card={card} situation={null} showAnswer />);
-  expect(screen.getByText('Unverified')).toBeInTheDocument();
+  expect(screen.queryByText('Unverified')).toBeNull();
+  expect(screen.getByText('Explanation')).toBeInTheDocument();
   expect(screen.getByText('Because prevention.')).toBeInTheDocument();
   expect(screen.getByText('Charlie').closest('[data-correct]')).toHaveAttribute('data-correct', 'true');
-});
-
-it('shows no badge for a confirmed answer', () => {
-  render(<McqView card={{ ...card, answer_status: 'confirmed' }} situation={null} showAnswer />);
-  expect(screen.queryByText('Unverified')).toBeNull();
 });
 
 it('warns when the explanation is stale', () => {
