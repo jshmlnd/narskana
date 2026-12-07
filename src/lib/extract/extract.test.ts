@@ -17,8 +17,23 @@ it('reads PDF text and OCRs pages without a text layer', async () => {
   expect(out.pages[0]).toContain('Community Health Nursing');
   expect(out.pages[1]).toBe('2. OCR question');
   expect(out.ocrPages).toEqual([2]);
-  expect(ocr).toHaveBeenCalledTimes(1);
+  expect(ocr).toHaveBeenCalledTimes(2); // page 1 is sparse, so it is also checked for writing the text layer misses
   expect(progress).toContainEqual([2, 2, true]);
+});
+
+it('adds what the page image says when a slide holds more than its text layer', async () => {
+  const ocr = vi.fn().mockResolvedValueOnce('Causes: weak lower esophageal sphincter, slow gastric motility, pyloric stenosis').mockResolvedValueOnce('');
+  const out = await extractDocument(await makePdf(), { ocr });
+  expect(out.pages[0]).toContain('Community Health Nursing');
+  expect(out.pages[0]).toContain('pyloric stenosis');
+  expect(out.ocrPages).toEqual([1, 2]);
+  expect(ocr.mock.calls[0][1]).toBe(true); // handwriting pass boosts coloured ink
+});
+
+it('keeps the text layer if the page image cannot be read', async () => {
+  const ocr = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce('');
+  const out = await extractDocument(await makePdf(), { ocr });
+  expect(out.pages[0]).toContain('Community Health Nursing');
 });
 
 it('orders PowerPoint slides numerically', async () => {

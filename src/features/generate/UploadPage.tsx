@@ -111,7 +111,7 @@ export function UploadPage() {
               )}
 
               {stage.kind === 'reading' && (
-                <Progress label={stage.total ? `Reading page ${stage.page} of ${stage.total}${stage.ocr ? ' (scanned page, this takes longer)' : ''}` : 'Opening file…'} value={stage.total ? stage.page / stage.total : 0} />
+                <Progress label={stage.total ? `Reading page ${stage.page} of ${stage.total}${stage.ocr ? ' (reading the page picture, this takes longer)' : ''}` : 'Opening file…'} value={stage.total ? stage.page / stage.total : 0} />
               )}
 
               {stage.kind === 'ready' && (

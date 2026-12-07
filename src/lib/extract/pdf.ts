@@ -5,9 +5,23 @@ import type { ExtractOptions, ExtractedDoc } from './index';
 
 if (!import.meta.env.VITEST) pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
-export type OcrFn = (page: PDFPageProxy) => Promise<string>;
+export type OcrFn = (page: PDFPageProxy, ink?: boolean) => Promise<string>;
 
 const MIN_TEXT = 20; // fewer chars than this = treat as scanned page
+// shortcut: pages with more text than this are never checked for handwriting, raise it if annotated handouts come through.
+const SPARSE_TEXT = 1000;
+
+const words = (s: string): string[] => s.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+
+/** Words in the page image that the text layer doesn't account for (a repeated word counts each extra time). */
+function extraWords(seen: string, text: string): number {
+  const left = words(text);
+  return words(seen).filter((w) => {
+    const i = left.indexOf(w);
+    if (i >= 0) left.splice(i, 1);
+    return i < 0;
+  }).length;
+}
 
 async function pageText(page: PDFPageProxy): Promise<string> {
   const content = await page.getTextContent();
@@ -29,15 +43,34 @@ export async function extractPdf(data: ArrayBuffer, opts: ExtractOptions, defaul
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
       const text = await pageText(page);
-      if (text.trim().length >= MIN_TEXT) {
+      const length = text.trim().length;
+      if (length >= SPARSE_TEXT) {
         opts.onProgress?.(n, doc.numPages, false);
         pages.push(text);
         continue;
       }
       opts.onProgress?.(n, doc.numPages, true);
-      ocr ??= await defaultOcr();
-      pages.push(await ocr(page));
-      ocrPages.push(n);
+      if (length < MIN_TEXT) {
+        ocr ??= await defaultOcr();
+        pages.push(await ocr(page));
+        ocrPages.push(n);
+        continue;
+      }
+      // Lecture slides often hold the answers as handwriting drawn over the page, which the text layer misses.
+      let seen = '';
+      try {
+        ocr ??= await defaultOcr();
+        seen = await ocr(page, true);
+      } catch {
+        // The text layer still works without the picture.
+      }
+      if (extraWords(seen, text) >= 3) {
+        pages.push(`${text}
+${seen}`);
+        ocrPages.push(n);
+      } else {
+        pages.push(text);
+      }
     }
   } finally {
     if (!opts.ocr) await ocr?.done?.();

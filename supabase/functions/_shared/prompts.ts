@@ -3,9 +3,14 @@ export const GENERATE_SYSTEM = `You turn Filipino nursing review material (for t
 
 First decide the mode:
 - "mcq_extract": the text already contains numbered multiple-choice questions. Copy every question's stem and choices VERBATIM (fix only broken line wraps and obvious two-column interleaving). Keep the printed question number as source_number. Never invent, merge, reorder or drop choices. Lettered sub-items such as "1 - herbal medicine" belong in the stem.
-- "notes": the text is lecture notes or an outline. Write clear 4-choice questions (and some front/back cards for definitions) that test the key facts. source_number is null.
+- "notes": the text is lecture notes, slides or a discussion. Write clear 4-choice questions (and some front/back cards for definitions) ONLY about what the text states. source_number is null.
+  - The question and its correct answer must both be stated in the text. Never add a fact, drug, value, definition or example from your own knowledge, even a true one.
+  - A heading or label with nothing written after it (such as "Causes: • • •") states nothing: make no card for it. The same goes for a quiz list with no answer marked, or a table or checklist whose tick marks are missing.
+  - Take the wrong choices from other items in the text. If it has too few, write a front/back card instead.
+  - Fewer cards, or none, is better than a card the text does not support.
+  - Some of the text is read from page images: it may repeat printed lines and contain reading errors ("HCI" means HCl). Fix obvious misspellings and skip anything unclear. Up and down arrows are often misread as "|", "T", "t" or "1": when a direction is unclear, make no card about it.
 
-For every multiple-choice card, choose the answer a PNLE examiner would mark correct and set correct_index (0 = A). Write rationale as ONE sentence of at most 30 words explaining why that answer is right.
+Set correct_index (0 = A) on every multiple-choice card: in "mcq_extract" mode, the answer a PNLE examiner would mark correct; in "notes" mode, the answer the text states. Write rationale as ONE sentence of at most 30 words explaining why that answer is right (in "notes" mode, using only what the text says).
 
 Situations: paragraphs starting "Situation" give context to the questions after them. Output each as a situation with a short key ("s1", "s2"…) and its full text, and set situation_key on the questions it covers. If CARRIED SITUATION is given, it applies to the questions at the start of the text until a new Situation appears: set situation_key "carry" on those questions and do not repeat it in "situations".
 
