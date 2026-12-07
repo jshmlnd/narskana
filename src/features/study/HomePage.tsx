@@ -38,7 +38,7 @@ export function HomePage() {
     <div>
       <PageTitle text={rows?.length ? `Review today: ${total} ${total === 1 ? 'card' : 'cards'}` : 'Review today'} mark="today" />
       <p className="mt-1 font-mark text-sm text-muted">
-        <span className="hl-yellow text-ink">yellow</span> = Nuro's guess, not yet checked
+        <span className="hl-yellow text-ink">yellow / unverified</span> = Nuro's guess, <span className="hl-green text-ink" >you verify if it's the correct answer.</span>
       </p>
       {!rows ? <Spinner /> : rows.length === 0 ? (
         <div className="mt-8 border-y border-dashed border-line py-10 text-center">

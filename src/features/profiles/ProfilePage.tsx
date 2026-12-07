@@ -10,6 +10,7 @@ import { Button, buttonClass } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 import { DeckTile } from '../decks/DeckTile';
 import { EditProfileForm } from './EditProfileForm';
+import { SetPasswordForm } from './SetPasswordForm';
 
 export function ProfilePage() {
   const { username } = useParams() as { username: string };
@@ -18,10 +19,12 @@ export function ProfilePage() {
   const [profile, setProfile] = useState<ProfileRow | null | undefined>(undefined);
   const [decks, setDecks] = useState<DeckWithCounts[]>([]);
   const [editing, setEditing] = useState(false);
+  const [settingPassword, setSettingPassword] = useState(false);
 
   useEffect(() => {
     setProfile(undefined);
     setEditing(false);
+    setSettingPassword(false);
     getProfileByUsername(username).then(async (p) => {
       setProfile(p);
       setDecks(p ? await listPublicDecks(p.id) : []);
@@ -43,9 +46,10 @@ export function ProfilePage() {
           </div>
         </div>
         {profile.bio && <p className="max-w-prose whitespace-pre-line text-ink/80">{profile.bio}</p>}
-        {mine && !editing && (
+        {mine && !editing && !settingPassword && (
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" onClick={() => setEditing(true)}>Edit profile</Button>
+            <Button variant="ghost" onClick={() => setSettingPassword(true)}>Set password</Button>
             {me?.role === 'admin' && <Link to="/admin" className={buttonClass('ghost')}>Admin</Link>}
             <Button variant="ghost" onClick={async () => { await supabase.auth.signOut(); nav('/login'); }}>Log out</Button>
           </div>
@@ -63,6 +67,12 @@ export function ProfilePage() {
               if (p.username !== username) nav(`/u/${p.username}`, { replace: true });
             }}
           />
+        </div>
+      )}
+
+      {settingPassword && (
+        <div className="sheet mb-8 max-w-md p-5">
+          <SetPasswordForm username={profile.username} onDone={() => setSettingPassword(false)} />
         </div>
       )}
 
