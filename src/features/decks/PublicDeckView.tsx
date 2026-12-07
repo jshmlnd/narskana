@@ -65,6 +65,7 @@ export function PublicDeckView({ deck, owner, counts, cards }: Props) {
               {c.source_number != null && <span className="mr-1 text-muted">{c.source_number}.</span>}
               {c.type === 'mcq' ? c.stem : c.front}
             </p>
+            {c.rationale && <p className="mt-1 text-sm text-ink/85"><span className="font-bold text-ink">Explanation:</span> {c.rationale}</p>}
           </li>
         ))}
       </ul>

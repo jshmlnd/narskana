@@ -17,15 +17,10 @@ it('hides the answer until asked', () => {
 it('shows the answer with its explanation', () => {
   render(<McqView card={card} situation={null} showAnswer />);
   expect(screen.queryByText('Unverified')).toBeNull();
-  expect(screen.getByText('Explanation')).toBeInTheDocument();
-  expect(screen.getByText('Because prevention.')).toBeInTheDocument();
+  expect(screen.queryByText(/Because prevention/)).toBeNull(); // explanations live on the deck page
   expect(screen.getByText('Charlie').closest('[data-correct]')).toHaveAttribute('data-correct', 'true');
 });
 
-it('warns when the explanation is stale', () => {
-  render(<McqView card={{ ...card, rationale_stale: true }} situation={null} showAnswer />);
-  expect(screen.getByText('Explanation may not match the answer')).toBeInTheDocument();
-});
 
 it('shows the situation collapsed behind a toggle', () => {
   render(<McqView card={card} situation={{ id: 's1', deck_id: 'd1', text: 'Situation 1: Nurse Larry was hired' }} showAnswer={false} />);

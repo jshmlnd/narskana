@@ -16,7 +16,7 @@ const deck: DeckRow = {
 };
 const card = (id: string, status: CardRow['answer_status']): CardRow => ({
   id, deck_id: 'd1', position: 1, type: 'mcq', situation_id: null, source_number: 1, stem: `Stem ${id}`, choices: ['a', 'b'],
-  correct_index: 0, front: null, back: null, rationale: '', answer_status: status, rationale_stale: false, updated_at: '',
+  correct_index: 0, front: null, back: null, rationale: `why ${id}`, answer_status: status, rationale_stale: false, updated_at: '',
 });
 
 function renderView() {
@@ -35,6 +35,7 @@ it('shows the owner and confirmation count, with no owner controls', () => {
   expect(screen.getByRole('link', { name: /@owner/ })).toHaveAttribute('href', '/u/owner');
   expect(screen.getByText('2/3 confirmed')).toBeInTheDocument();
   expect(screen.queryByText('Unverified')).toBeNull();
+  expect(screen.getAllByText('Explanation:')).toHaveLength(2);
   for (const name of ['Add card', 'Check answers', 'Delete deck']) expect(screen.queryByRole('button', { name })).toBeNull();
 });
 

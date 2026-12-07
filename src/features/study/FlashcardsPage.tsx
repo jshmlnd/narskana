@@ -5,7 +5,7 @@ import { getStudyQueue, recordReview } from '../../data/reviews';
 import { listCards } from '../../data/cards';
 import type { CardRow, SituationRow } from '../../data/types';
 import type { Rating } from '../../lib/srs';
-import { McqView, AnswerNotes } from '../../components/McqView';
+import { McqView } from '../../components/McqView';
 import { Spinner } from '../../components/Spinner';
 import { buttonClass } from '../../components/Button';
 import { SessionComplete } from './SessionComplete';
@@ -167,7 +167,6 @@ export function FlashcardsPage() {
                     <>
                       <hr className="my-4 border-line" />
                       <p className="text-lg">{card.back}</p>
-                      <AnswerNotes card={card} />
                     </>
                   )}
                 </div>

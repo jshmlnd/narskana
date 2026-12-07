@@ -34,7 +34,7 @@ it('marks a wrong pick and records Again', async () => {
   renderPage();
   await userEvent.click(await screen.findByRole('button', { name: /Alpha/ }));
   expect(screen.getByText('Incorrect')).toBeInTheDocument();
-  expect(screen.getByText('because q1')).toBeInTheDocument();
+  expect(screen.queryByText('because q1')).toBeNull();
   expect(reviews.recordReview).toHaveBeenCalledWith('q1', 1, 'quiz');
 });
 

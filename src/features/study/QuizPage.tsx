@@ -7,7 +7,7 @@ import { dueCardIds, lastRatings, recordReview } from '../../data/reviews';
 import type { CardRow, SituationRow } from '../../data/types';
 import { buildQuizSet, QUIZ_SETS, type QuizSetKind } from '../../lib/quizSet';
 import { ratingFromQuiz, type Rating } from '../../lib/srs';
-import { AnswerNotes, LETTERS, McqView } from '../../components/McqView';
+import { LETTERS, McqView } from '../../components/McqView';
 import { SituationBlock } from '../../components/SituationBlock';
 import { Button, buttonClass } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
@@ -161,7 +161,6 @@ export function QuizPage() {
               <>
                 <hr className="my-4 border-line" />
                 <p className="text-lg">{card.back}</p>
-                <AnswerNotes card={card} />
               </>
             )}
             {current && <p className={`mt-3 font-semibold ${current.correct ? 'text-green-800' : 'text-pen'}`}>{current.correct ? 'Correct' : 'Incorrect'}</p>}

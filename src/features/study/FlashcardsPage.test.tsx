@@ -47,8 +47,8 @@ it('hides the answer until the card is flipped', async () => {
   expect(screen.queryByText('why c1')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Good' })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Show answer' }));
-  expect(screen.getByText('why c1')).toBeInTheDocument();
-  expect(screen.getByText('Explanation')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Good' })).toBeInTheDocument();
+  expect(screen.queryByText('why c1')).toBeNull(); // explanations live on the deck page
 });
 
 it('rating records the review and moves to the next card', async () => {
@@ -90,7 +90,7 @@ it('tapping a wrong choice says Incorrect and reveals the answer', async () => {
   renderPage();
   await userEvent.click(await screen.findByRole('button', { name: /A\. Alpha/ }));
   expect(screen.getByText('Incorrect')).toBeInTheDocument();
-  expect(screen.getByText('why c1')).toBeInTheDocument(); // answer revealed
+  expect(screen.getByText('Bravo').closest('[data-correct]')).toHaveAttribute('data-correct', 'true'); // answer revealed
   expect(screen.getByRole('button', { name: 'Good' })).toBeInTheDocument(); // she still rates it
 });
 

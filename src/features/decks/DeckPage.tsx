@@ -126,6 +126,7 @@ export function DeckPage() {
                   {c.source_number != null && <span className="mr-1 text-muted">{c.source_number}.</span>}
                   {c.type === 'mcq' ? c.stem : c.front}
                 </p>
+                {c.rationale && <p className="mt-1 text-sm text-ink/85"><span className="font-bold text-ink">Explanation:</span> {c.rationale}</p>}
                 <div className="mt-1 flex items-center gap-2 text-xs text-muted">
                   {c.situation_id && situations[c.situation_id] && <span className="min-w-0 truncate font-mark">{situations[c.situation_id].text.slice(0, 40)}</span>}
                   {c.answer_status === 'confirmed' && <span className="hl-green font-mark text-ink">confirmed</span>}
