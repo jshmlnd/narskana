@@ -10,6 +10,7 @@ const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, n
 
 const LoginPage = page(() => import('../features/auth/LoginPage'), 'LoginPage');
 const SignupPage = page(() => import('../features/auth/SignupPage'), 'SignupPage');
+const FinishSignupPage = page(() => import('../features/auth/FinishSignupPage'), 'FinishSignupPage');
 const LibraryPage = page(() => import('../features/decks/LibraryPage'), 'LibraryPage');
 const DeckPage = page(() => import('../features/decks/DeckPage'), 'DeckPage');
 const UploadPage = page(() => import('../features/generate/UploadPage'), 'UploadPage');
@@ -28,6 +29,7 @@ export function AppRoutes() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/welcome" element={<FinishSignupPage />} />
         <Route element={<RequireAuth><AppShell /></RequireAuth>}>
           <Route path="/" element={<HomePage />} />
           <Route path="/decks" element={<LibraryPage />} />

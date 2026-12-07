@@ -37,7 +37,7 @@ export function VisibilityControl({ deck, onChange }: { deck: DeckRow; onChange(
       aria-pressed={deck.visibility === v}
       disabled={v === 'public' && !!blocked}
       onClick={() => choose(v)}
-      className={`min-h-tap flex-1 rounded-lg px-4 text-sm font-medium disabled:opacity-40 ${deck.visibility === v ? 'bg-accent text-white' : 'text-muted'}`}
+      className={`min-h-tap flex-1 rounded-sheet px-4 text-sm font-medium disabled:opacity-40 ${deck.visibility === v ? 'bg-accent font-bold text-ink border-2 border-ink' : 'text-muted'}`}
     >
       {label}
     </button>
@@ -45,18 +45,18 @@ export function VisibilityControl({ deck, onChange }: { deck: DeckRow; onChange(
 
   return (
     <div>
-      <div className="inline-flex w-full max-w-xs rounded-xl bg-raised p-1">
+      <div className="inline-flex w-full max-w-xs rounded-sheet bg-raised p-1">
         {seg('private', 'Private')}
         {seg('public', 'Public')}
       </div>
-      {blocked && <p className="mt-1 text-xs text-amber-300">{blocked}</p>}
-      {error && <p className="mt-1 text-xs text-red-400" role="alert">{error}</p>}
+      {blocked && <p className="mt-1 text-xs text-amber-900">{blocked}</p>}
+      {error && <p className="mt-1 text-xs text-pen" role="alert">{error}</p>}
 
       {confirming && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal aria-label="Make deck public">
-          <div className="w-full max-w-md space-y-4 rounded-t-2xl border border-line bg-surface p-5 sm:rounded-2xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center" role="dialog" aria-modal aria-label="Make deck public">
+          <div className="w-full max-w-md space-y-4 rounded-t-sheet border border-line bg-surface p-5 sm:rounded-sheet">
             <h2 className="text-lg font-semibold">Make this deck public?</h2>
-            <p className="text-sm text-zinc-300">{COPYRIGHT_WARNING}</p>
+            <p className="text-sm text-ink/80">{COPYRIGHT_WARNING}</p>
             <label className="flex min-h-tap items-center gap-3 text-sm">
               <input type="checkbox" className="h-6 w-6 accent-accent" checked={ticked} onChange={(e) => setTicked(e.target.checked)} />
               I have the right to share this deck.

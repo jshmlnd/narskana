@@ -18,31 +18,34 @@ export function McqView({ card, situation, showAnswer, picked = null, onPick }: 
   return (
     <div>
       {situation && <SituationBlock text={situation.text} />}
-      <p className="mb-4 text-lg font-medium leading-snug">
-        {card.source_number != null && <span className="mr-2 text-muted">{card.source_number}.</span>}
+      <p className="mb-5 text-[19px] font-bold leading-snug">
+        {card.source_number != null && <span className="mr-2 font-mark text-muted">{card.source_number}.</span>}
         {card.stem}
       </p>
       <ol className="space-y-2">
         {(card.choices ?? []).map((choice, i) => {
           const correct = showAnswer && i === card.correct_index;
           const wrongPick = showAnswer && picked === i && !correct;
+          // Correct gets a green swipe drawn in; a wrong pick gets the red pen.
+          const text = correct ? 'hl-green swipe-in' : wrongPick ? 'pen-strike' : '';
           return (
             <li
               key={i}
               data-correct={correct ? 'true' : undefined}
-              className={`flex min-h-tap items-start gap-3 rounded-xl border px-3 py-2 ${
-                correct ? 'border-emerald-500/70 bg-emerald-500/10' : wrongPick ? 'border-red-500/60 bg-red-500/10' : 'border-line bg-surface'
+              data-wrong={wrongPick ? 'true' : undefined}
+              className={`flex min-h-tap items-start gap-3 rounded-sheet border px-3 py-2.5 ${
+                correct ? 'border-green-700 bg-surface' : wrongPick ? 'border-pen bg-surface' : 'border-line bg-surface'
               }`}
             >
               {onPick && !showAnswer ? (
-                <button type="button" aria-label={`${LETTERS[i]}. ${choice}`} onClick={() => onPick(i)} className="-mx-3 -my-2 flex min-h-tap flex-1 items-start gap-3 rounded-xl px-3 py-2 text-left hover:bg-raised">
-                  <span className="font-semibold text-muted">{LETTERS[i]}.</span>
+                <button type="button" aria-label={`${LETTERS[i]}. ${choice}`} onClick={() => onPick(i)} className="-mx-3 -my-2.5 flex min-h-tap flex-1 items-start gap-3 rounded-sheet px-3 py-2.5 text-left hover:bg-accent-soft">
+                  <span className="font-mark font-bold text-muted">{LETTERS[i]}.</span>
                   <span>{choice}</span>
                 </button>
               ) : (
                 <>
-                  <span className="font-semibold text-muted">{LETTERS[i]}.</span>
-                  <span>{choice}</span>
+                  <span className={`font-mark font-bold ${correct ? 'text-green-800' : wrongPick ? 'text-pen' : 'text-muted'}`}>{LETTERS[i]}.</span>
+                  <span><span className={text}>{choice}</span></span>
                 </>
               )}
             </li>
@@ -58,8 +61,8 @@ export function AnswerNotes({ card }: { card: CardRow }) {
   return (
     <div className="mt-4 space-y-2">
       {card.answer_status === 'suggested' && <UnverifiedBadge />}
-      {card.rationale && <p className="text-sm text-zinc-300">{card.rationale}</p>}
-      {card.rationale_stale && <p className="text-xs text-amber-300">Explanation may not match the answer</p>}
+      {card.rationale && <p className="max-w-prose text-[15px] leading-relaxed text-ink/85">{card.rationale}</p>}
+      {card.rationale_stale && <p className="font-mark text-xs text-amber-900">Explanation may not match the answer</p>}
     </div>
   );
 }

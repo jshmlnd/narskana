@@ -8,7 +8,6 @@ import { getRemaining } from '../../data/usage';
 import { chunkText, type Chunk } from '../../lib/chunkText';
 import { extractDocument, FileTooLargeError, UnsupportedFileError } from '../../lib/extract';
 import { GenerationTrace } from './GenerationTrace';
-import Stepper, { Step } from '../../components/reactbits/Stepper';
 import { DailyLimitError, EmptyDocumentError, retryChunks, runGeneration, TooManyChunksError, type GenDeps, type GenResult } from './runGeneration';
 
 const deps: GenDeps = {
@@ -24,7 +23,7 @@ type Stage =
   | { kind: 'generating'; done: number; total: number; chunks: Chunk[] }
   | { kind: 'partial'; result: GenResult; chunks: Chunk[] };
 
-const field = 'w-20 min-h-tap rounded-xl border border-line bg-bg px-3 text-center focus:border-accent focus:outline-none';
+const field = 'w-20 min-h-tap rounded-sheet border border-ink/50 bg-surface px-3 text-center focus:border-ink focus:outline-none';
 
 export function UploadPage() {
   const nav = useNavigate();
@@ -67,7 +66,7 @@ export function UploadPage() {
     } catch (e) {
       setStage(s);
       setError(
-        e instanceof DailyLimitError ? "You've used all 5 AI generations for today. They reset at midnight."
+        e instanceof DailyLimitError ? "You've used all 5 Nuro generations for today. They reset at midnight."
           : e instanceof EmptyDocumentError ? 'Those pages have no text.'
           : e instanceof TooManyChunksError ? 'That is too much for one deck. Pick a smaller page range (about 30 pages of dense text) and make several decks.'
           : 'Something went wrong starting the generation. Check your connection and try again.',
@@ -86,22 +85,25 @@ export function UploadPage() {
   const stepNumber = stage.kind === 'pick' || stage.kind === 'reading' ? 1 : stage.kind === 'ready' ? 2 : 3;
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="max-w-xl">
       <PageTitle text="Upload a reviewer" className="mb-1" />
       <p className="mb-6 text-muted">
-        PDF, Word or PowerPoint. Your file stays on this device — only its text is sent to the AI.
-        {typeof remaining === 'number' && <> <span className="text-zinc-200"><RollingNumber value={remaining} after=" of 5" /></span> AI generations left today.</>}
+        PDF, Word or PowerPoint. Your file stays on this device — only its text is sent to Nuro, the AI.
+        {typeof remaining === 'number' && <> <span className="text-ink"><RollingNumber value={remaining} after=" of 5" /></span> Nuro generations left today.</>}
       </p>
 
-      {/* React Bits Stepper: shows where she is — file, pages, AI. Controlled by the upload stage; no Next/Back buttons. */}
-      <Stepper step={stepNumber} showFooter={false} disableStepIndicators theme="dark" accentColor="#ec4899" frame={false}>
-        {['Choose a file', 'Choose pages', 'AI builds your deck'].map((title) => (
-          <Step key={title} title={title}>
-            <>
+      <ol className="mb-5 flex gap-4 border-b border-dashed border-muted/60 pb-2 font-mark text-sm" aria-label="Steps">
+        {['File', 'Pages', 'Nuro builds'].map((t, i) => (
+          <li key={t} aria-current={i + 1 === stepNumber ? 'step' : undefined} className={i + 1 === stepNumber ? 'font-bold text-ink' : 'text-muted'}>
+            {i + 1}. <span className={i + 1 === stepNumber ? 'hl' : ''}>{t}</span>
+          </li>
+        ))}
+      </ol>
+      <div>
               {stage.kind === 'pick' && (
                 <>
                   <input ref={input} type="file" accept=".pdf,.docx,.pptx" className="hidden" onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} />
-                  <button onClick={() => input.current?.click()} className="w-full rounded-2xl border-2 border-dashed border-line p-10 text-center hover:border-accent">
+                  <button onClick={() => input.current?.click()} className="w-full rounded-sheet border-2 border-dashed border-line p-10 text-center hover:border-accent">
                     <p className="text-lg font-medium">Choose a file</p>
                     <p className="mt-1 text-sm text-muted">Up to 25 MB</p>
                   </button>
@@ -113,7 +115,7 @@ export function UploadPage() {
               )}
 
               {stage.kind === 'ready' && (
-                <div className="space-y-4 rounded-2xl border border-line bg-surface p-5">
+                <div className="space-y-4 rounded-sheet border border-line bg-surface p-5">
                   <p className="font-medium">{stage.file.name}</p>
                   <p className="text-sm text-muted">{stage.pages.length} pages found.</p>
                   <div className="flex items-center gap-2 text-sm">
@@ -132,9 +134,9 @@ export function UploadPage() {
               {stage.kind === 'generating' && <GenerationTrace chunks={stage.chunks} done={stage.done} />}
 
               {stage.kind === 'partial' && (
-                <div className="space-y-3 rounded-2xl border border-amber-400/40 bg-amber-400/5 p-5">
+                <div className="space-y-3 rounded-sheet border border-amber-400 bg-hl-yellow/25 p-5">
                   <p className="font-medium">{stage.result.inserted} cards created, but some pages failed:</p>
-                  <ul className="list-disc pl-5 text-sm text-amber-200">
+                  <ul className="list-disc pl-5 text-sm text-amber-900">
                     {stage.result.failed.map((i) => {
                       const c = stage.chunks[i];
                       return <li key={i}>{c.fromPage === c.toPage ? `Page ${c.fromPage}` : `Pages ${c.fromPage}–${c.toPage}`} failed</li>;
@@ -147,11 +149,8 @@ export function UploadPage() {
                 </div>
               )}
 
-            </>
-          </Step>
-        ))}
-      </Stepper>
-      {error && <p className="mt-4 text-sm text-red-400" role="alert">{error}</p>}
+      </div>
+      {error && <p className="mt-4 text-sm text-pen" role="alert">{error}</p>}
     </div>
   );
 }
@@ -160,9 +159,9 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(Number.is
 
 function Progress({ label, value }: { label: string; value: number }) {
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-surface p-5" role="status">
+    <div className="space-y-3 rounded-sheet border border-line bg-surface p-5" role="status">
       <p>{label}</p>
-      <div className="h-2 overflow-hidden rounded-full bg-raised">
+      <div className="h-2 overflow-hidden rounded-sheet bg-raised">
         <div className="h-full bg-accent transition-all" style={{ width: `${Math.round(value * 100)}%` }} />
       </div>
     </div>

@@ -6,7 +6,7 @@ import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 
 const USERNAME = /^[a-z0-9_]{3,24}$/;
-const field = 'w-full min-h-tap rounded-xl border border-line bg-bg px-3 focus:border-accent focus:outline-none';
+const field = 'w-full min-h-tap rounded-sheet border border-ink/50 bg-surface px-3 focus:border-ink focus:outline-none';
 
 export function EditProfileForm({ profile, onSaved }: { profile: ProfileRow; onSaved(p: ProfileRow): void }) {
   const [username, setUsername] = useState(profile.username);
@@ -51,7 +51,7 @@ export function EditProfileForm({ profile, onSaved }: { profile: ProfileRow; onS
     <form onSubmit={save} className="space-y-4">
       <div className="flex items-center gap-4">
         <Avatar profile={{ username: profile.username, display_name: displayName, avatar_url: avatarUrl }} size={64} />
-        <label className="inline-flex min-h-tap cursor-pointer items-center rounded-xl bg-raised px-4 text-sm">
+        <label className="inline-flex min-h-tap cursor-pointer items-center rounded-sheet bg-raised px-4 text-sm">
           Change photo
           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label="Change photo" onChange={(e) => pickPhoto(e.target.files?.[0])} />
         </label>
@@ -69,7 +69,7 @@ export function EditProfileForm({ profile, onSaved }: { profile: ProfileRow; onS
         <textarea className={`${field} py-2`} aria-label="Bio" rows={3} maxLength={280} value={bio} onChange={(e) => setBio(e.target.value)} />
         <span className="block text-right text-xs text-muted">{bio.length}/280</span>
       </label>
-      {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
+      {error && <p className="text-sm text-pen" role="alert">{error}</p>}
       <Button disabled={busy}>Save</Button>
     </form>
   );

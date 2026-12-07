@@ -1,3 +1,4 @@
+import { GoogleButton } from './GoogleButton';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
@@ -24,14 +25,15 @@ export function LoginPage() {
 
   return (
     <AuthLayout title="Log in">
+      <GoogleButton />
       <form className="space-y-3" onSubmit={submit}>
         <input className={field} type="email" placeholder="Email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className={field} type="password" placeholder="Password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-pen">{error}</p>}
         <Button className="w-full" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</Button>
       </form>
       <p className="mt-4 text-center text-sm text-muted">
-        Have an invite code? <Link className="text-accent" to="/signup">Sign up</Link>
+        Have an invite code? <Link className="font-bold underline decoration-accent decoration-2" to="/signup">Sign up</Link>
       </p>
     </AuthLayout>
   );

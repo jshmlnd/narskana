@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 const reviews = vi.hoisted(() => ({ dueCounts: vi.fn() }));
 const decks = vi.hoisted(() => ({ deckTitles: vi.fn() }));
 vi.mock('../../data/reviews', () => reviews);
-vi.mock('../../data/decks', () => decks);
+vi.mock('../../data/decks', () => ({ ...decks, cardCounts: vi.fn().mockResolvedValue({ theirs: { card_count: 10, confirmed_count: 4 } }) }));
 
 import { HomePage } from './HomePage';
 

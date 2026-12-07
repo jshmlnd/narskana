@@ -108,8 +108,8 @@ export function realDeps(): Deps {
     },
     db,
     groq: (opts) => groqJson(opts),
-    model: Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile',
-    tutorModel: Deno.env.get('GROQ_TUTOR_MODEL') ?? 'llama-3.1-8b-instant',
+    model: Deno.env.get('GROQ_MODEL') ?? 'openai/gpt-oss-120b',
+    tutorModel: Deno.env.get('GROQ_TUTOR_MODEL') ?? 'openai/gpt-oss-120b',
     apiKey: Deno.env.get('GROQ_API_KEY') ?? '',
     now: () => new Date(),
   };

@@ -18,6 +18,9 @@ export function DeckLike({ deckId, isOwner }: { deckId: string; isOwner: boolean
       showCount
       icon="heart"
       likedColor="#ec4899"
+      pillColor="#ffffff"
+      textColor="#1c1b1f"
+      className="border border-ink/50"
       size={20}
       disabled={isOwner}
       onChange={(liked, count) => {

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { importDeck } from '../../data/decks';
 import type { CardCounts, CardRow, DeckRow, OwnerSummary, SituationRow } from '../../data/types';
-import { Button } from '../../components/Button';
+import { Button, buttonClass } from '../../components/Button';
 import { UnverifiedBadge } from '../../components/UnverifiedBadge';
 import { ReportDialog } from './ReportDialog';
 import { DeckLike } from './DeckLike';
@@ -45,23 +45,23 @@ export function PublicDeckView({ deck, owner, counts, cards }: Props) {
           <DeckLike deckId={deck.id} isOwner={false} />
         </div>
         <p className="text-muted">
-          by <Link to={`/u/${owner.username}`} className="text-accent">@{owner.username}</Link>
+          by <Link to={`/u/${owner.username}`} className="font-bold underline decoration-accent decoration-2">@{owner.username}</Link>
           {' · '}{counts.card_count} cards · <RollingNumber value={counts.confirmed_count} after={`/${counts.card_count} confirmed`} />
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link to={`/decks/${deck.id}/flashcards`}><Button disabled={!cards.length}>Flashcards</Button></Link>
-          <Link to={`/decks/${deck.id}/quiz`}><Button variant="ghost" disabled={!cards.length}>Quiz</Button></Link>
+          {!cards.length ? <Button disabled>Flashcards</Button> : <Link to={`/decks/${deck.id}/flashcards`} className={buttonClass('primary')}>Flashcards</Link>}
+          {!cards.length ? <Button variant="ghost" disabled>Quiz</Button> : <Link to={`/decks/${deck.id}/quiz`} className={buttonClass('ghost')}>Quiz</Link>}
           <Button variant="ghost" onClick={doImport} disabled={busy}>{busy ? 'Importing…' : 'Import'}</Button>
-          <Button variant="ghost" onClick={() => setTutorOpen(true)} disabled={!cards.length}>Ask tutor</Button>
+          <Button variant="ghost" onClick={() => setTutorOpen(true)} disabled={!cards.length}>Ask Nuro</Button>
           <Button variant="ghost" onClick={() => setReporting(true)}>Report</Button>
         </div>
-        {error && <p className="mt-2 text-sm text-red-400" role="alert">{error}</p>}
+        {error && <p className="mt-2 text-sm text-pen" role="alert">{error}</p>}
         <p className="mt-3 text-xs text-muted">Import makes your own copy you can edit and check. Studying here keeps your own schedule.</p>
       </header>
 
       <ul className="space-y-2">
         {cards.map((c) => (
-          <li key={c.id} className="rounded-xl border border-line bg-surface p-3">
+          <li key={c.id} className="rounded-sheet border border-line bg-surface p-3">
             <p className="line-clamp-2">
               {c.source_number != null && <span className="mr-1 text-muted">{c.source_number}.</span>}
               {c.type === 'mcq' ? c.stem : c.front}

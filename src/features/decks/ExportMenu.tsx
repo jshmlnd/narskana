@@ -33,13 +33,13 @@ export function ExportMenu({ deck, cards, situations }: { deck: DeckRow; cards: 
         {busy ? 'Preparing…' : 'Export'}
       </Button>
       {open && (
-        <div className="absolute left-0 top-full z-40 mt-1 w-56 rounded-xl border border-line bg-surface p-1 shadow-lg" role="menu">
+        <div className="absolute left-0 top-full z-40 mt-1 w-56 rounded-sheet border border-line bg-surface p-1 shadow-lg" role="menu">
           {FORMATS.map((f) => (
-            <button key={f.format} role="menuitem" disabled={busy} onClick={() => run(f.format)} className="flex min-h-tap w-full items-center rounded-lg px-3 text-left text-sm hover:bg-raised disabled:opacity-50">
+            <button key={f.format} role="menuitem" disabled={busy} onClick={() => run(f.format)} className="flex min-h-tap w-full items-center rounded-sheet px-3 text-left text-sm hover:bg-raised disabled:opacity-50">
               {f.label}
             </button>
           ))}
-          {error && <p className="px-3 py-2 text-xs text-red-400" role="alert">{error}</p>}
+          {error && <p className="px-3 py-2 text-xs text-pen" role="alert">{error}</p>}
         </div>
       )}
     </div>

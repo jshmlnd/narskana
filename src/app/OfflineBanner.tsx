@@ -17,7 +17,7 @@ export function OfflineBanner() {
 
   if (online) return null;
   return (
-    <div className="border-b border-amber-400/30 bg-amber-400/10 px-4 py-2 text-center text-sm text-amber-200" role="status">
+    <div className="border-b border-amber-400 bg-hl-yellow/25 px-4 py-2 text-center text-sm text-amber-900" role="status">
       You're offline. Studying still works; your progress syncs when you're back.
       {waiting > 0 && <span className="ml-1">({waiting} waiting to sync)</span>}
     </div>

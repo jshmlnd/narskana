@@ -1,3 +1,4 @@
+import { BackLink } from '../../components/BackLink';
 import { PageTitle } from '../../components/PageTitle';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -30,9 +31,9 @@ export function CheckAnswersPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link to={`/decks/${id}`} className="inline-flex min-h-tap items-center pr-3 text-sm text-muted">← {deck.title}</Link>
+      <BackLink to={`/decks/${id}`}>{deck.title}</BackLink>
       <PageTitle text="Check answers" className="mt-1" />
-      <p className="mb-4 mt-1 text-muted">When your review center goes over the answers, tap ✓ if the AI was right or tap the correct letter.</p>
+      <p className="mb-4 mt-1 text-muted">When your review center goes over the answers, tap the tick if Nuro was right or tap the correct letter.</p>
       <AnswerReviewList cards={mcqs} situations={situations} mode="check" onAnswerChanged={rewrite.markDirty} rewriteStatus={rewrite.status} onRetryRewrite={rewrite.flush} />
     </div>
   );

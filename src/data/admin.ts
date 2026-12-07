@@ -16,6 +16,14 @@ export type Invite = { code: string; max_uses: number; uses: number; disabled: b
 
 export const INVITE_CODE = /^[A-Z0-9-]{4,32}$/;
 
+// No 0/O or 1/I, so a code read aloud or copied by hand isn't mistyped.
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** A random invite code like NARS-7QK4MX (32^6 ≈ 1 billion options, so guessing one is impractical). */
+export function makeInviteCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return 'NARS-' + Array.from(bytes, (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
+}
+
 function must<T>(r: { data: T; error: unknown }): T {
   if (r.error) throw r.error;
   return r.data;

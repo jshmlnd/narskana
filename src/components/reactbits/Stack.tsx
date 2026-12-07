@@ -678,8 +678,8 @@ export default function Stack({
                 {card}
               </div>
               <motion.div
-                className="absolute inset-0 bg-black pointer-events-none"
-                style={{ opacity: values.shade, borderRadius: radius }}
+                className="absolute inset-0 bg-black pointer-events-none opacity-0"
+                style={{ borderRadius: radius }}
               />
             </motion.div>
           </motion.div>

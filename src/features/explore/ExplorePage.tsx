@@ -41,7 +41,7 @@ export function ExplorePage() {
         placeholder="Search decks and people"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        className="mb-6 w-full min-h-tap rounded-xl border border-line bg-surface px-4 focus:border-accent focus:outline-none"
+        className="mb-6 w-full min-h-tap rounded-sheet border border-line bg-surface px-4 focus:border-ink focus:outline-none"
       />
 
       {!decks ? <Spinner /> : (
@@ -52,7 +52,7 @@ export function ExplorePage() {
               <AnimatedRows
                 items={people}
                 render={(p) => (
-                  <Link to={`/u/${p.username}`} className="flex w-full min-h-tap items-center gap-3 rounded-xl px-2 hover:bg-surface">
+                  <Link to={`/u/${p.username}`} className="flex w-full min-h-tap items-center gap-3 rounded-sheet px-2 hover:bg-surface">
                     <Avatar profile={p} size={36} />
                     <span>{p.display_name || p.username}</span>
                     <span className="text-sm text-muted">@{p.username}</span>

@@ -1,3 +1,5 @@
+import { Icon } from '../../components/Icon';
+import { Tick02Icon } from '@hugeicons/core-free-icons';
 import { useEffect, useRef, useState } from 'react';
 import { confirmAnswer, deleteCard, setAnswer, updateCard } from '../../data/cards';
 import type { CardRow, SituationRow } from '../../data/types';
@@ -65,31 +67,31 @@ export function AnswerReviewList({ cards: initial, situations, mode, onAnswerCha
 
   return (
     <div>
-      <div className="sticky top-0 z-10 -mx-4 mb-3 border-b border-line bg-bg/95 px-4 py-2 backdrop-blur">
+      <div className="sticky top-0 z-10 -mx-4 mb-3 border-b border-ink/50 bg-surface/95 px-4 py-2 backdrop-blur">
         <p className="text-sm font-medium">{confirmedCount}/{cards.length} confirmed</p>
-        {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
+        {error && <p className="text-sm text-pen" role="alert">{error}</p>}
       </div>
       <ol className="space-y-3">
         {cards.map((card) => {
           const situation = card.situation_id ? situations[card.situation_id] : null;
           return (
-            <li key={card.id} id={`card-${card.id}`} ref={(el) => { if (el) refs.current.set(card.id, el); }} className="rounded-2xl border border-line bg-surface p-4">
+            <li key={card.id} id={`card-${card.id}`} ref={(el) => { if (el) refs.current.set(card.id, el); }} className="rounded-sheet border border-line bg-surface p-4">
               {editing === card.id ? (
                 <CardEditor initial={card} onSave={(f) => saveEdit(card, f)} onCancel={() => setEditing(null)} />
               ) : (
                 <>
                   <div className="mb-2 flex items-center gap-2 text-sm">
                     {card.source_number != null && <span className="font-semibold text-muted">Q{card.source_number}</span>}
-                    {card.answer_status === 'suggested' ? <UnverifiedBadge /> : <span className="text-xs text-emerald-300">Confirmed</span>}
+                    {card.answer_status === 'suggested' ? <UnverifiedBadge /> : <span className="text-xs text-green-800">Confirmed</span>}
                   </div>
                   {situation && <SituationBlock text={situation.text} />}
                   <p className="mb-3 font-medium leading-snug">{card.type === 'mcq' ? card.stem : card.front}</p>
 
                   {card.type === 'mcq' ? (
                     <>
-                      <ul className="mb-3 space-y-1 text-sm text-zinc-300">
+                      <ul className="mb-3 space-y-1 text-sm text-ink/80">
                         {card.choices!.map((ch, i) => (
-                          <li key={i} className={i === card.correct_index ? 'text-accent' : ''}><span className="mr-1 font-semibold">{LETTERS[i]}.</span>{ch}</li>
+                          <li key={i} className={i === card.correct_index ? 'font-bold' : ''}><span className="mr-1 font-semibold">{LETTERS[i]}.</span>{i === card.correct_index ? <span className="hl-green">{ch}</span> : ch}</li>
                         ))}
                       </ul>
                       <div className="flex flex-wrap gap-2">
@@ -99,25 +101,25 @@ export function AnswerReviewList({ cards: initial, situations, mode, onAnswerCha
                             aria-label={`Answer ${LETTERS[i]}`}
                             aria-pressed={i === card.correct_index}
                             onClick={() => pick(card, i)}
-                            className={`min-h-[48px] min-w-[48px] rounded-xl text-lg font-bold ${i === card.correct_index ? 'bg-accent text-white' : 'bg-raised text-zinc-200'}`}
+                            className={`min-h-[48px] min-w-[48px] rounded-sheet text-lg font-bold ${i === card.correct_index ? 'bg-accent font-bold text-ink border-2 border-ink' : 'bg-raised text-ink'}`}
                           >
                             {LETTERS[i]}
                           </button>
                         ))}
                         {card.answer_status === 'suggested' && (
-                          <button aria-label="Confirm answer" onClick={() => pick(card, card.correct_index!)} className="min-h-[48px] rounded-xl bg-emerald-500/15 px-4 text-lg font-bold text-emerald-300">
-                            ✓
+                          <button aria-label="Confirm answer" onClick={() => pick(card, card.correct_index!)} className="hl-green min-h-[48px] rounded-sheet border-2 border-green-700 px-4 text-ink">
+                            <Icon icon={Tick02Icon} size={22} />
                           </button>
                         )}
                       </div>
                     </>
                   ) : (
-                    <p className="text-sm text-zinc-300">{card.back}</p>
+                    <p className="text-sm text-ink/80">{card.back}</p>
                   )}
 
                   {card.rationale_stale ? (
                     rewriteStatus === 'failed' ? (
-                      <p className="mt-3 flex items-center gap-2 text-xs text-amber-300">
+                      <p className="mt-3 flex items-center gap-2 text-xs text-amber-900">
                         Explanation may not match the answer
                         <button onClick={onRetryRewrite} className="min-h-tap px-2 underline">Retry</button>
                       </p>

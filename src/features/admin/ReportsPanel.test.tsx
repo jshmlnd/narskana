@@ -36,11 +36,13 @@ it('dismiss resolves the report and reloads', async () => {
 it('unlisting asks first', async () => {
   renderPanel();
   const btn = within(await row('Open deck')).getByRole('button', { name: 'Unlist deck' });
-  vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
   await userEvent.click(btn);
+  const dialog = screen.getByRole('alertdialog', { name: 'Unlist this deck?' });
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
   expect(admin.resolveReport).not.toHaveBeenCalled();
-  vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+  expect(screen.queryByRole('alertdialog')).toBeNull();
   await userEvent.click(btn);
+  await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Unlist deck' }));
   expect(admin.resolveReport).toHaveBeenCalledWith('r1', 'unlist');
 });
 

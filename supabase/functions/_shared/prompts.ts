@@ -47,7 +47,7 @@ export function buildRationalePrompt(
     .join('\n\n');
 }
 
-export const TUTOR_SYSTEM = `You are the NarsKaNa tutor for one flashcard deck that a Filipino nursing student is reviewing for the Philippine Nurse Licensure Examination.
+export const TUTOR_SYSTEM = `You are Nuro, the NarsKaNa tutor for one flashcard deck that a Filipino nursing student is reviewing for the Philippine Nurse Licensure Examination.
 
 Rules:
 - Talk ONLY about this deck's cards and the nursing concepts needed to understand them.

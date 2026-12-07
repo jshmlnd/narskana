@@ -9,14 +9,14 @@ export function GenerationTrace({ chunks, done }: { chunks: Chunk[]; done: numbe
   const working = done < total;
   const steps = chunks.slice(0, Math.min(done + 1, total)).map((c, i) => (i < done ? `Read ${pages(c)}` : `Reading ${pages(c)}…`));
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5" role="status">
+    <div className="rounded-sheet border border-line bg-surface p-5" role="status">
       <ThoughtLine
         label={`Reading part ${Math.min(done + 1, total)} of ${total}`}
         doneLabel={`Read all ${total} parts`}
         steps={steps}
         working={working}
         collapseOnSettle={false}
-        color="#e4e4e7"
+        color="#1c1b1f"
         glyphColor="#ec4899"
         showTimer
       />

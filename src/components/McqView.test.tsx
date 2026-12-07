@@ -39,6 +39,6 @@ it('shows the situation collapsed behind a toggle', () => {
 
 it('the right answer is green and a wrong pick is red', () => {
   render(<McqView card={card} situation={null} showAnswer picked={0} />);
-  expect(screen.getByText('Charlie').closest('li')).toHaveClass('border-emerald-500/70');
-  expect(screen.getByText('Alpha').closest('li')).toHaveClass('border-red-500/60');
+  expect(screen.getByText('Charlie')).toHaveClass('hl-green'); // green highlighter on the right answer
+  expect(screen.getByText('Alpha')).toHaveClass('pen-strike'); // red pen through the wrong pick
 });

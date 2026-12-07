@@ -3,16 +3,16 @@ import { Button } from '../../components/Button';
 import { createDeck } from '../../data/decks';
 import type { DeckRow } from '../../data/types';
 
-const field = 'w-full min-h-tap rounded-xl border border-line bg-bg px-3 focus:border-accent focus:outline-none';
+const field = 'w-full min-h-tap rounded-sheet border border-ink/50 bg-surface px-3 focus:border-ink focus:outline-none';
 
 export function NewDeckDialog({ onCreated, onClose }: { onCreated(d: DeckRow): void; onClose(): void }) {
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal aria-label="New deck">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center" role="dialog" aria-modal aria-label="New deck">
       <form
-        className="w-full max-w-md space-y-3 rounded-t-2xl border border-line bg-surface p-5 sm:rounded-2xl"
+        className="w-full max-w-md space-y-3 rounded-t-sheet border border-line bg-surface p-5 sm:rounded-sheet"
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);

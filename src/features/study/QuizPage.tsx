@@ -1,3 +1,4 @@
+import { BackLink } from '../../components/BackLink';
 import { PageTitle } from '../../components/PageTitle';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -8,7 +9,7 @@ import { buildQuizSet, QUIZ_SETS, type QuizSetKind } from '../../lib/quizSet';
 import { ratingFromQuiz, type Rating } from '../../lib/srs';
 import { AnswerNotes, LETTERS, McqView } from '../../components/McqView';
 import { SituationBlock } from '../../components/SituationBlock';
-import { Button } from '../../components/Button';
+import { Button, buttonClass } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 import Counter from '../../components/reactbits/Counter';
 import { useReducedMotion } from '../../app/useReducedMotion';
@@ -70,7 +71,7 @@ export function QuizPage() {
           role="tab"
           aria-selected={s.kind === kind}
           onClick={() => setParams({ set: s.kind })}
-          className={`min-h-tap rounded-full px-4 text-sm ${s.kind === kind ? 'bg-accent text-white' : 'bg-raised text-muted'}`}
+          className={`min-h-tap rounded-sheet px-4 text-sm ${s.kind === kind ? 'bg-accent font-bold text-ink border-2 border-ink' : 'bg-raised text-muted'}`}
         >
           {s.label} ({buildQuizSet(data.cards, s.kind, data).length})
         </button>
@@ -84,23 +85,23 @@ export function QuizPage() {
     return (
       <div className="mx-auto max-w-2xl">
         <div className="py-10 text-center">
-          <p className="text-6xl font-extrabold text-accent" aria-label={`${score} / ${answers.length}`}>
-            {still ? score : <Counter value={score} fontSize="1em" fontWeight="inherit" textColor="inherit" />}
+          <p className="font-mark text-6xl font-bold text-ink" aria-label={`${score} / ${answers.length}`}>
+            <span className="hl swipe-in">{still ? score : <Counter value={score} fontSize="1em" fontWeight="inherit" textColor="inherit" />}</span>
             <span className="text-muted"> / {answers.length}</span>
           </p>
           <p className="mt-2 text-muted">{missed.length ? `${missed.length} to review` : 'Perfect score!'}</p>
           <div className="mt-6 flex justify-center gap-2">
             {missed.length > 0 && <Button onClick={() => start(missed.map((m) => m.card))}>Retry missed</Button>}
-            <Link to={`/decks/${id}`}><Button variant="ghost">Back to deck</Button></Link>
+            <Link to={`/decks/${id}`} className={buttonClass('ghost')}>Back to deck</Link>
           </div>
         </div>
         {missed.length > 0 && (
           <ul className="space-y-2">
             {missed.map(({ card: c }) => (
-              <li key={c.id} className="rounded-xl border border-line bg-surface p-3">
+              <li key={c.id} className="sheet p-3">
                 <p>{c.type === 'mcq' ? c.stem : c.front}</p>
-                <p className="mt-1 text-sm text-accent">
-                  {c.type === 'mcq' ? `${LETTERS[c.correct_index!]}. ${c.choices![c.correct_index!]}` : c.back}
+                <p className="mt-1 text-sm"><span className="hl-green">
+                  {c.type === 'mcq' ? `${LETTERS[c.correct_index!]}. ${c.choices![c.correct_index!]}` : c.back}</span>
                 </p>
               </li>
             ))}
@@ -113,7 +114,7 @@ export function QuizPage() {
   if (!card) {
     return (
       <div className="mx-auto max-w-2xl">
-        <Link to={`/decks/${id}`} className="inline-flex min-h-tap items-center pr-3 text-sm text-muted">← Deck</Link>
+        <BackLink to={`/decks/${id}`}>Deck</BackLink>
         <PageTitle text="Quiz" className="mb-4 mt-1" />
         {picker}
         <p className="py-10 text-center text-muted">No cards in this set.</p>
@@ -126,17 +127,17 @@ export function QuizPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-1 flex items-center justify-between text-sm text-muted">
-        <Link to={`/decks/${id}`} className="inline-flex min-h-tap items-center pr-3">← Deck</Link>
+        <BackLink to={`/decks/${id}`}>Deck</BackLink>
         <span>{index + 1} / {questions.length}</span>
       </div>
       <PageTitle text="Quiz" className="mb-4" />
       {index === 0 && !current && picker}
 
-      <div className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
+      <div className="rounded-sheet border border-line bg-surface p-5 sm:p-8">
         {card.type === 'mcq' ? (
           current ? (
             <>
-              <p className={`mb-3 font-semibold ${current.correct ? 'text-emerald-300' : 'text-red-300'}`}>{current.correct ? 'Correct' : 'Incorrect'}</p>
+              <p className={`mb-3 font-semibold ${current.correct ? 'text-green-800' : 'text-pen'}`}>{current.correct ? 'Correct' : 'Incorrect'}</p>
               <McqView card={card} situation={situation} showAnswer picked={current.picked} />
             </>
           ) : (
@@ -145,7 +146,7 @@ export function QuizPage() {
               <p className="mb-4 text-lg font-medium leading-snug">{card.stem}</p>
               <div className="space-y-2">
                 {card.choices!.map((choice, i) => (
-                  <button key={i} onClick={() => answer(i === card.correct_index, i)} className="flex min-h-tap w-full items-start gap-3 rounded-xl border border-line bg-bg px-3 py-2 text-left hover:border-accent">
+                  <button key={i} onClick={() => answer(i === card.correct_index, i)} className="flex min-h-tap w-full items-start gap-3 rounded-sheet border border-ink/50 bg-surface px-3 py-2 text-left hover:border-accent">
                     <span className="font-semibold text-muted">{LETTERS[i]}.</span>
                     <span>{choice}</span>
                   </button>
@@ -163,7 +164,7 @@ export function QuizPage() {
                 <AnswerNotes card={card} />
               </>
             )}
-            {current && <p className={`mt-3 font-semibold ${current.correct ? 'text-emerald-300' : 'text-red-300'}`}>{current.correct ? 'Correct' : 'Incorrect'}</p>}
+            {current && <p className={`mt-3 font-semibold ${current.correct ? 'text-green-800' : 'text-pen'}`}>{current.correct ? 'Correct' : 'Incorrect'}</p>}
           </>
         )}
       </div>

@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import { Button } from '../../components/Button';
+import { toast } from '../../components/Toaster';
 
 export function ShareButton({ deckId, title }: { deckId: string; title: string }) {
-  const [copied, setCopied] = useState(false);
   const url = `${location.origin}/decks/${deckId}`;
 
   async function share() {
@@ -10,10 +9,13 @@ export function ShareButton({ deckId, title }: { deckId: string; title: string }
       await navigator.share({ title, url }).catch(() => {}); // dismissing the share sheet is fine
       return;
     }
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Link copied. Paste it anywhere to share this deck.');
+    } catch {
+      toast("Couldn't copy the link.", 'error');
+    }
   }
 
-  return <Button variant="ghost" onClick={share}>{copied ? 'Link copied' : 'Share'}</Button>;
+  return <Button variant="ghost" onClick={share}>Share</Button>;
 }

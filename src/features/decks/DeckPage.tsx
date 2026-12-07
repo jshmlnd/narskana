@@ -1,11 +1,14 @@
+import { BackLink } from '../../components/BackLink';
 import { RollingNumber } from '../../components/RollingNumber';
 import { PageTitle } from '../../components/PageTitle';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getDeckView, deleteDeck } from '../../data/decks';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { getDeckView } from '../../data/decks';
+import { DeleteDeckButton } from './DeleteDeckButton';
+import { toast } from '../../components/Toaster';
 import { createCard, deleteCard, listCards, setAnswer, updateCard } from '../../data/cards';
 import type { CardCounts, CardRow, DeckRow, OwnerSummary, SituationRow } from '../../data/types';
-import { Button } from '../../components/Button';
+import { Button, buttonClass } from '../../components/Button';
 import { Spinner } from '../../components/Spinner';
 import { UnverifiedBadge } from '../../components/UnverifiedBadge';
 import { CardEditor, type CardFields } from './CardEditor';
@@ -22,7 +25,6 @@ type Editing = { card: CardRow | null } | null; // card null = new card
 
 export function DeckPage() {
   const { id } = useParams() as { id: string };
-  const nav = useNavigate();
   const justImported = (useLocation().state as { imported?: boolean } | null)?.imported;
   const me = useMe();
   const [deck, setDeck] = useState<DeckRow | null | undefined>(undefined);
@@ -69,6 +71,7 @@ export function DeckPage() {
     } else {
       await createCard({ ...base, deck_id: id, situation_id: null, source_number: null });
     }
+    toast(existing ? 'Card saved.' : 'Card added.');
     setEditing(null);
     load();
   }
@@ -83,16 +86,18 @@ export function DeckPage() {
   );
 
   const deleteButton = editing?.card && (
-    <Button variant="danger" className="mt-3" onClick={async () => { await deleteCard(editing.card!.id); setEditing(null); load(); }}>Delete card</Button>
+    <Button variant="danger" className="mt-3" onClick={async () => {
+      try { await deleteCard(editing.card!.id); toast('Card deleted.'); setEditing(null); load(); } catch { toast("Couldn't delete the card. Try again.", 'error'); }
+    }}>Delete card</Button>
   );
 
   return (
     <div className="mx-auto max-w-6xl">
       <header className="mb-4">
-        <Link to="/decks" className="inline-flex min-h-tap items-center pr-3 text-sm text-muted">← Library</Link>
+        <BackLink to="/decks">Library</BackLink>
         <PageTitle text={deck.title} className="mt-1" />
         <p className="text-muted">{cards.length} cards · <RollingNumber value={confirmed} after={`/${cards.length} confirmed`} /></p>
-        {justImported && <p className="mt-2 text-sm text-emerald-300">Imported. This copy is yours to edit.</p>}
+        {justImported && <p className="mt-2 text-sm text-green-800">Imported. This copy is yours to edit.</p>}
         {deck.imported_from && !justImported && <p className="mt-1 text-xs text-muted">Imported copy — changes here don't affect the original.</p>}
         <div className="mt-3 flex flex-wrap items-start gap-3">
           <VisibilityControl deck={deck} onChange={setDeck} />
@@ -100,11 +105,11 @@ export function DeckPage() {
           {deck.visibility === 'public' && <DeckLike deckId={deck.id} isOwner />}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link to={`/decks/${id}/flashcards`}><Button disabled={!cards.length}>Flashcards</Button></Link>
-          <Link to={`/decks/${id}/quiz`}><Button variant="ghost" disabled={!cards.length}>Quiz</Button></Link>
-          <Link to={`/decks/${id}/check`}><Button variant="ghost" disabled={!cards.some((c) => c.type === 'mcq')}>Check answers</Button></Link>
+          {!cards.length ? <Button disabled>Flashcards</Button> : <Link to={`/decks/${id}/flashcards`} className={buttonClass('primary')}>Flashcards</Link>}
+          {!cards.length ? <Button variant="ghost" disabled>Quiz</Button> : <Link to={`/decks/${id}/quiz`} className={buttonClass('ghost')}>Quiz</Link>}
+          {!cards.some((c) => c.type === 'mcq') ? <Button variant="ghost" disabled>Check answers</Button> : <Link to={`/decks/${id}/check`} className={buttonClass('ghost')}>Check answers</Link>}
           <Button variant="ghost" onClick={() => setEditing({ card: null })}>Add card</Button>
-          <Button variant="ghost" onClick={() => setTutorOpen(true)} disabled={!cards.length}>Ask tutor</Button>
+          <Button variant="ghost" onClick={() => setTutorOpen(true)} disabled={!cards.length}>Ask Nuro</Button>
           <ExportMenu deck={deck} cards={cards} situations={situations} />
         </div>
       </header>
@@ -115,15 +120,16 @@ export function DeckPage() {
             <li key={c.id}>
               <button
                 onClick={() => setEditing({ card: c })}
-                className={`w-full min-h-tap rounded-xl border p-3 text-left ${editing?.card?.id === c.id ? 'border-accent' : 'border-line'} bg-surface`}
+                className={`w-full min-h-tap rounded-sheet border p-3 text-left ${editing?.card?.id === c.id ? 'border-accent' : 'border-line'} bg-surface`}
               >
                 <p className="line-clamp-2">
                   {c.source_number != null && <span className="mr-1 text-muted">{c.source_number}.</span>}
                   {c.type === 'mcq' ? c.stem : c.front}
                 </p>
                 <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-                  {c.situation_id && situations[c.situation_id] && <span>Situation</span>}
+                  {c.situation_id && situations[c.situation_id] && <span className="min-w-0 truncate font-mark">{situations[c.situation_id].text.slice(0, 40)}</span>}
                   {c.answer_status === 'suggested' && <UnverifiedBadge />}
+                  {c.answer_status === 'confirmed' && <span className="hl-green font-mark text-ink">confirmed</span>}
                 </div>
               </button>
             </li>
@@ -134,7 +140,7 @@ export function DeckPage() {
         {/* Tablet landscape / desktop: editor sits beside the list. Smaller screens: full-screen sheet. */}
         {wide && (
           <aside>
-            {editor ?? <p className="rounded-2xl border border-dashed border-line p-6 text-center text-muted">Select a card to edit it.</p>}
+            {editor ?? <p className="rounded-sheet border border-dashed border-line p-6 text-center text-muted">Select a card to edit it.</p>}
             {deleteButton}
           </aside>
         )}
@@ -148,11 +154,7 @@ export function DeckPage() {
 
       {tutorOpen && <TutorPanel deckId={deck.id} deckTitle={deck.title} onClose={() => setTutorOpen(false)} />}
 
-      <div className="mt-10 border-t border-line pt-4">
-        <Button variant="danger" onClick={async () => { if (confirm(`Delete "${deck.title}" and all its cards? This can't be undone.`)) { await deleteDeck(id); nav('/decks'); } }}>
-          Delete deck
-        </Button>
-      </div>
+      <DeleteDeckButton deckId={id} title={deck.title} />
     </div>
   );
 }

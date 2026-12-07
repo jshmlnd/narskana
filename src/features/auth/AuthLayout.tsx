@@ -1,25 +1,18 @@
-import Aurora from '../../components/reactbits/Aurora';
 import type { ReactNode } from 'react';
-import ShinyText from '../../components/reactbits/ShinyText';
-import { useReducedMotion } from '../../app/useReducedMotion';
 
+/** Login and sign-up: one handout sheet on the paper, the wordmark highlighted like a title she marked up. */
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
-  const still = useReducedMotion();
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
-      {/* React Bits Aurora behind the login and sign-up forms; frozen for "reduce motion". */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[60vh] opacity-70" aria-hidden>
-        <Aurora colorStops={['#ec4899', '#7c3aed', '#ec4899']} amplitude={1.1} blend={0.6} paused={still} />
-      </div>
-      <div className="relative z-10 w-full max-w-sm space-y-6">
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <p className="text-4xl font-extrabold tracking-tight">
-            Nars<ShinyText text="KaNa" color="#ec4899" shineColor="#fbcfe8" speed={3} disabled={still} />
+          <p className="font-mark text-[40px] font-bold leading-none tracking-tight">
+            <span className="hl swipe-in">NarsKaNa</span>
           </p>
-          <p className="mt-2 text-muted">Review smarter for the PNLE.</p>
+          <p className="mt-3 text-muted">Your reviewer, already marked up. For the PNLE.</p>
         </div>
-        <div className="rounded-2xl border border-line bg-surface p-6">
-          <h1 className="mb-4 text-xl font-semibold">{title}</h1>
+        <div className="sheet p-6">
+          <h1 className="mb-4 text-xl font-bold">{title}</h1>
           {children}
         </div>
       </div>
@@ -27,4 +20,4 @@ export function AuthLayout({ title, children }: { title: string; children: React
   );
 }
 
-export const field = 'w-full min-h-tap rounded-xl border border-line bg-bg px-3 focus:border-accent focus:outline-none';
+export const field = 'w-full min-h-tap rounded-sheet border border-ink/50 bg-surface px-3 placeholder:text-muted focus:border-ink focus:outline-none';

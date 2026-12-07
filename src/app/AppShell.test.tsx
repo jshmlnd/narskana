@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const me = vi.hoisted(() => ({ current: { id: 'u1', username: 'ana', role: 'user' } as { id: string; username: string; role: string } }));
@@ -24,25 +23,23 @@ it('the header logo links home', () => {
   expect(screen.getByRole('banner')).toContainElement(screen.getByRole('link', { name: /NarsKaNa/ }));
 });
 
-it('navigation is a bottom Dock with the main pages', () => {
+it('navigation is a bottom tab bar with the main pages', () => {
   renderAt('/');
-  const dock = screen.getByRole('toolbar', { name: 'Dock' });
-  for (const name of ['Home', 'Library', 'Explore', 'Upload', 'My profile']) {
-    expect(dock).toContainElement(screen.getByRole('button', { name }));
+  const nav = screen.getByRole('navigation', { name: 'Main' });
+  for (const name of ['Home', 'Library', 'Explore', 'Upload', 'Me']) {
+    expect(nav).toContainElement(screen.getByRole('link', { name }));
   }
-  expect(screen.queryByRole('button', { name: 'Admin' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
 });
 
-it('a Dock item navigates', async () => {
-  renderAt('/');
-  await userEvent.click(screen.getByRole('button', { name: 'Explore' }));
-  expect(screen.getByText('page')).toBeInTheDocument();
-  expect(window.location.pathname).toBeDefined();
+it('the current page is marked', () => {
+  renderAt('/decks');
+  expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
 });
 
-it('admins also get Admin in the Dock', () => {
+it('admins also get Admin', () => {
   me.current = { id: 'u1', username: 'ana', role: 'admin' };
   renderAt('/');
-  expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
   me.current = { id: 'u1', username: 'ana', role: 'user' };
 });

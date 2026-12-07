@@ -21,7 +21,7 @@ export function AdminPage() {
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`min-h-tap rounded-full px-4 text-sm ${tab === t ? 'bg-accent text-white' : 'bg-raised text-muted'}`}
+            className={`min-h-tap rounded-sheet px-4 text-sm ${tab === t ? 'bg-accent font-bold text-ink border-2 border-ink' : 'bg-raised text-muted'}`}
           >
             {t === 'reports' ? 'Reports' : 'Invite codes'}
           </button>

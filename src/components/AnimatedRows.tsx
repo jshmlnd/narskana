@@ -19,7 +19,7 @@ export function AnimatedRows<T extends { id: string }>({ items, render }: { item
       frame={false}
       gap={12}
       accentColor="#ec4899"
-      theme="dark"
+      theme="light"
     />
   );
 }

@@ -31,8 +31,8 @@ export function ReportDialog({ deckId, onClose }: { deckId: string; onClose(): v
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" role="dialog" aria-modal aria-label="Report deck">
-      <div className="w-full max-w-md space-y-4 rounded-t-2xl border border-line bg-surface p-5 sm:rounded-2xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center" role="dialog" aria-modal aria-label="Report deck">
+      <div className="w-full max-w-md space-y-4 rounded-t-sheet border border-line bg-surface p-5 sm:rounded-sheet">
         <h2 className="text-lg font-semibold">Report this deck</h2>
         {result ? (
           <>
@@ -53,7 +53,7 @@ export function ReportDialog({ deckId, onClose }: { deckId: string; onClose(): v
             <label className="block space-y-1">
               <span className="text-sm text-muted">Details (optional)</span>
               <textarea
-                className="w-full rounded-xl border border-line bg-bg px-3 py-2 focus:border-accent focus:outline-none"
+                className="w-full rounded-sheet border border-ink/50 bg-surface px-3 py-2 focus:border-ink focus:outline-none"
                 rows={3}
                 maxLength={MAX_NOTE}
                 value={note}
@@ -61,7 +61,7 @@ export function ReportDialog({ deckId, onClose }: { deckId: string; onClose(): v
               />
               <span className="block text-right text-xs text-muted">{note.length}/{MAX_NOTE}</span>
             </label>
-            {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
+            {error && <p className="text-sm text-pen" role="alert">{error}</p>}
             <div className="flex gap-2">
               <Button disabled={!reason || busy} onClick={send}>Send</Button>
               <Button variant="ghost" onClick={onClose}>Cancel</Button>

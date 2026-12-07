@@ -28,6 +28,15 @@ it('shows earlier messages in order and the messages left', async () => {
   expect(await screen.findByText('7 of 10 messages left today')).toBeInTheDocument();
 });
 
+it('docked beside the card it is not a modal, and its button hides it', async () => {
+  const onClose = vi.fn();
+  open({ docked: true, onClose });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('complementary', { name: 'Nuro tutor' })).toHaveTextContent("Hi, I'm Nuro");
+  await userEvent.click(screen.getByRole('button', { name: 'Hide Nuro' }));
+  expect(onClose).toHaveBeenCalled();
+});
+
 it('shows which card the question is about', async () => {
   open();
   expect(await screen.findByText(/About: The primary focus of the CHN is:/)).toBeInTheDocument();
@@ -42,7 +51,7 @@ it('sends, shows the question at once, thinks, then shows the reply', async () =
   await userEvent.click(screen.getByRole('button', { name: 'Send' }));
   expect(tutor.askTutor).toHaveBeenCalledWith('d1', 'Why is C right?', 'c1');
   expect(screen.getByText('Why is C right?', { selector: 'p' })).toBeInTheDocument(); // the bubble (the box keeps the text until answered)
-  expect(screen.getAllByText(/Thinking about your deck/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/Nuro is thinking/).length).toBeGreaterThan(0);
   resolve('Because prevention comes first.');
   expect(await screen.findByText('Because prevention comes first.')).toBeInTheDocument();
 });
@@ -53,7 +62,7 @@ it('explains the daily limit and keeps the typed question', async () => {
   await screen.findByText('First answer');
   await userEvent.type(screen.getByRole('textbox'), 'One more?');
   await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-  expect(await screen.findByText("You've used your 10 tutor messages for today. They reset at midnight.")).toBeInTheDocument();
+  expect(await screen.findByText("You've used your 10 Nuro messages for today. They reset at midnight.")).toBeInTheDocument();
   expect(screen.getByRole('textbox')).toHaveValue('One more?');
 });
 
@@ -61,5 +70,5 @@ it('cannot send when no messages are left', async () => {
   usage.getRemaining.mockResolvedValue(0);
   open();
   await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled());
-  expect(screen.getByText("You've used your 10 tutor messages for today. They reset at midnight.")).toBeInTheDocument();
+  expect(screen.getByText("You've used your 10 Nuro messages for today. They reset at midnight.")).toBeInTheDocument();
 });
